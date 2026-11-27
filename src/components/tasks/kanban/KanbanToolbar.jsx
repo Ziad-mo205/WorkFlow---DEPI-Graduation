@@ -37,8 +37,8 @@ function FilterSelect({ label, value, options, onChange }) {
       </select>
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs ${
-          active ? "text-brand" : "text-gray-600"
+        className={`pointer-events-none absolute right-3 top-1/2 -trangray-y-1/2 text-xs ${
+          active ? "text-brand-fg" : "text-gray-600"
         }`}
       >
         ▾
@@ -62,7 +62,7 @@ function KanbanToolbar({
         <FiSearch
           size={16}
           aria-hidden="true"
-          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-500"
+          className="pointer-events-none absolute left-3 top-1/2 -trangray-y-1/2 text-gray-500"
         />
         <input
           type="text"
@@ -70,7 +70,7 @@ function KanbanToolbar({
           placeholder="Search tasks…"
           value={filters.search}
           onChange={(e) => onFilterChange("search", e.target.value)}
-          className="h-9 w-full rounded-lg border border-gray-300 bg-white pl-9 pr-3 text-sm text-gray-900 transition-colors placeholder:text-gray-500 hover:border-gray-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-[#c7c9f9]"
+          className="h-9 w-full rounded-lg border border-gray-300 bg-base-100 pl-9 pr-3 text-sm text-gray-900 transition-colors placeholder:text-gray-500 hover:border-gray-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-border"
         />
       </div>
 
@@ -117,8 +117,8 @@ function KanbanToolbar({
               className={({ isActive }) =>
                 `rounded-md px-4 py-1 text-sm font-semibold transition-colors ${focusRing} ${
                   isActive
-                    ? "bg-white text-gray-900 shadow-sm"
-                    : "text-gray-600 hover:bg-white/60 hover:text-gray-900 active:bg-white/80"
+                    ? "bg-base-100 text-gray-900 shadow-sm"
+                    : "text-gray-600 hover:bg-base-100/60 hover:text-gray-900 active:bg-base-100/80"
                 }`
               }
             >

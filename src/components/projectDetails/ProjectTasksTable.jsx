@@ -1,49 +1,50 @@
-import { FiPlus, FiEye, FiEdit2, FiTrash2 } from 'react-icons/fi'
-import Swal from 'sweetalert2'
-import Avatar from '../tasks/Avatar'
+import { FiPlus, FiEye, FiEdit2, FiTrash2 } from "react-icons/fi";
+import Swal from "sweetalert2";
+import Avatar from "../tasks/Avatar";
 
 const priorityStyles = {
-  Urgent: 'bg-red-100 text-red-700',
-  High: 'bg-orange-100 text-orange-700',
-  Medium: 'bg-blue-100 text-blue-700',
-  Low: 'bg-slate-100 text-slate-600',
-}
+  Urgent: "bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300",
+  High: "bg-orange-100 text-orange-700 dark:bg-orange-500/15 dark:text-orange-300",
+  Medium: "bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300",
+  Low: "bg-gray-100 text-gray-600",
+};
 
 const statusStyles = {
-  'To Do': 'bg-slate-100 text-slate-600',
-  'In Progress': 'bg-orange-100 text-orange-700',
-  'Review': 'bg-blue-100 text-blue-700',
-  'Completed': 'bg-green-100 text-green-700',
-}
+  "To Do": "bg-gray-100 text-gray-600",
+  "In Progress":
+    "bg-orange-100 text-orange-700 dark:bg-orange-500/15 dark:text-orange-300",
+  Review: "bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300",
+  Completed:
+    "bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-300",
+};
 
-// "2026-11-18" -> "Nov 18"
 const formatDate = (isoDate) =>
-  new Date(isoDate + 'T00:00:00').toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-  })
+  new Date(isoDate + "T00:00:00").toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+  });
 
 const iconButton =
-  'rounded-lg border border-slate-200 p-2 text-slate-500 hover:bg-slate-100'
+  "rounded-lg border border-gray-200 p-2 text-gray-500 hover:bg-gray-100";
 
 const TaskActions = ({ task, onDelete }) => {
   const handleDelete = () => {
     Swal.fire({
       title: `Delete "${task.title}"?`,
       text: "This task will be removed and you won't be able to undo it.",
-      icon: 'warning',
+      icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: '#dc2626',
-      cancelButtonColor: '#64748b',
-      confirmButtonText: 'Yes, delete it',
-      cancelButtonText: 'Cancel',
+      confirmButtonColor: "#dc2626",
+      cancelButtonColor: "#64748b",
+      confirmButtonText: "Yes, delete it",
+      cancelButtonText: "Cancel",
       reverseButtons: true,
     }).then((result) => {
       if (result.isConfirmed) {
-        onDelete(task.id)
+        onDelete(task.id);
       }
-    })
-  }
+    });
+  };
 
   return (
     <div className="flex gap-2">
@@ -55,25 +56,24 @@ const TaskActions = ({ task, onDelete }) => {
       </button>
       <button
         onClick={handleDelete}
-        className="rounded-lg border border-red-100 bg-red-50 p-2 text-red-600 hover:bg-red-100"
+        className="rounded-lg border border-red-200 bg-red-50 p-2 text-red-600 hover:bg-red-100 active:bg-red-200 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20"
         aria-label="Delete task"
       >
         <FiTrash2 />
       </button>
     </div>
-  )
-}
+  );
+};
 
 const ProjectTasksTable = ({ tasks, onAddClick, onDelete }) => {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-      {/* العنوان + Add task */}
+    <div className="rounded-2xl border border-gray-200 bg-base-100 p-4 shadow-sm sm:p-6">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="text-lg font-bold text-slate-900">Tasks</h3>
+        <h3 className="text-lg font-bold text-gray-900">Tasks</h3>
 
         <button
           onClick={onAddClick}
-          className="flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+          className="flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
         >
           <FiPlus />
           Add task
@@ -81,14 +81,13 @@ const ProjectTasksTable = ({ tasks, onAddClick, onDelete }) => {
       </div>
 
       {tasks.length === 0 ? (
-        <p className="py-10 text-center text-slate-500">No tasks yet.</p>
+        <p className="py-10 text-center text-gray-500">No tasks yet.</p>
       ) : (
         <>
-          {/* جدول: من md وأكبر */}
           <div className="mt-4 hidden overflow-x-auto md:block">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="bg-slate-50 text-xs uppercase text-slate-500">
+                <tr className="bg-gray-50 text-xs uppercase text-gray-500">
                   <th className="px-4 py-3 font-medium">Task</th>
                   <th className="px-4 py-3 font-medium">Assignee</th>
                   <th className="px-4 py-3 font-medium">Priority</th>
@@ -100,16 +99,23 @@ const ProjectTasksTable = ({ tasks, onAddClick, onDelete }) => {
 
               <tbody>
                 {tasks.map((task) => (
-                  <tr key={task.id} className="border-b border-slate-100 last:border-0">
+                  <tr
+                    key={task.id}
+                    className="border-b border-gray-100 last:border-0"
+                  >
                     <td className="whitespace-nowrap px-4 py-4">
-                      <span className="font-mono text-slate-400">{task.code}</span>{' '}
-                      <span className="font-medium text-slate-900">{task.title}</span>
+                      <span className="font-mono text-gray-400">
+                        {task.code}
+                      </span>{" "}
+                      <span className="font-medium text-gray-900">
+                        {task.title}
+                      </span>
                     </td>
 
                     <td className="px-4 py-4">
                       <div className="flex items-center gap-2 whitespace-nowrap">
                         <Avatar name={task.assignee} />
-                        <span className="font-semibold text-slate-900">
+                        <span className="font-semibold text-gray-900">
                           {task.assignee}
                         </span>
                       </div>
@@ -123,7 +129,7 @@ const ProjectTasksTable = ({ tasks, onAddClick, onDelete }) => {
                       </span>
                     </td>
 
-                    <td className="whitespace-nowrap px-4 py-4 text-slate-700">
+                    <td className="whitespace-nowrap px-4 py-4 text-gray-700">
                       {formatDate(task.dueDate)}
                     </td>
 
@@ -144,19 +150,20 @@ const ProjectTasksTable = ({ tasks, onAddClick, onDelete }) => {
             </table>
           </div>
 
-          {/* كروت: أصغر من md */}
           <div className="mt-4 space-y-3 md:hidden">
             {tasks.map((task) => (
               <article
                 key={task.id}
-                className="rounded-xl border border-slate-200 p-4"
+                className="rounded-xl border border-gray-200 p-4"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <p className="min-w-0 break-words">
-                    <span className="font-mono text-sm text-slate-400">
+                  <p className="min-w-0 wrap-break-word">
+                    <span className="font-mono text-sm text-gray-400">
                       {task.code}
-                    </span>{' '}
-                    <span className="font-semibold text-slate-900">{task.title}</span>
+                    </span>{" "}
+                    <span className="font-semibold text-gray-900">
+                      {task.title}
+                    </span>
                   </p>
                   <span
                     className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${statusStyles[task.status]}`}
@@ -167,7 +174,7 @@ const ProjectTasksTable = ({ tasks, onAddClick, onDelete }) => {
 
                 <div className="mt-3 flex items-center gap-2">
                   <Avatar name={task.assignee} />
-                  <span className="min-w-0 break-words text-sm font-semibold text-slate-900">
+                  <span className="min-w-0 wrap-break-word text-sm font-semibold text-gray-900">
                     {task.assignee}
                   </span>
                 </div>
@@ -179,7 +186,7 @@ const ProjectTasksTable = ({ tasks, onAddClick, onDelete }) => {
                     >
                       {task.priority}
                     </span>
-                    <span className="text-sm text-slate-600">
+                    <span className="text-sm text-gray-600">
                       {formatDate(task.dueDate)}
                     </span>
                   </div>
@@ -192,7 +199,7 @@ const ProjectTasksTable = ({ tasks, onAddClick, onDelete }) => {
         </>
       )}
     </div>
-  )
-}
+  );
+};
 
-export default ProjectTasksTable
+export default ProjectTasksTable;

@@ -1,83 +1,53 @@
 import { useContext } from "react";
+import { FiPlus } from "react-icons/fi";
 import { AdminData, Loading } from "../AdminDashboard";
+import { btnOutline, btnPrimary } from "../../styles/ui";
+import { formatToday, getGreeting } from "../../utils/dateText";
 
-const AdminOverview = ({
-  addEmployee,
-  postAnnouncement,
-  setShowAddEmployeeModal,
-  setShowPostAnnouncementModal,
-}) => {
-  const adminData = useContext(AdminData);
-  const adminName = adminData.adminName;
-  const leaveRequestsNum = adminData.leaveRequestsNum;
+const skeleton = "rounded bg-gray-200 animate-pulse";
+
+const AdminOverview = ({ addEmployee, postAnnouncement }) => {
+  const { adminName, leaveRequestsNum } = useContext(AdminData);
   const loading = useContext(Loading);
 
-  let message;
-  const hour = new Date().getHours();
-  if (hour < 12) {
-    message = "Good Morning";
-  } else if (hour < 17) {
-    message = "Good Afternoon";
-  } else if (hour < 21) {
-    message = "Good Evening";
-  } else {
-    message = "Good Night";
-  }
-
-  const today = new Date();
-  const day = today.toLocaleDateString("en-US", {
-    weekday: "long",
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-
-  const skeleton = "bg-gray-200 dark:bg-gray-700/70 rounded animate-pulse";
-
   return (
-    <div className="flex mx-8 justify-between flex-col lg:flex-row m-4 ">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       {loading ? (
-        <div className="m-4 mx-8 mb-8">
-          <div className={`h-6 w-48 ${skeleton} mb-4`}></div>
-
-          <div className="flex flex-col lg:flex-row gap-3">
-            <div className={`h-4 w-52 ${skeleton}`}></div>
-            <div className={`h-4 w-48 ${skeleton}`}></div>
-          </div>
+        <div>
+          <div className={`mb-2 h-7 w-48 ${skeleton}`} />
+          <div className={`h-4 w-72 max-w-full ${skeleton}`} />
         </div>
       ) : (
-        <div className="flex flex-col text-center p-4 lg:text-start lg:p-0">
-          <h2 className="font-bold max-lg:text-2xl dark:text-[#E4E7EB]">
-            {message}, {adminName}
+        <div>
+          <h2 className="text-2xl font-bold leading-tight text-gray-900">
+            {getGreeting()}, {adminName}
           </h2>
-          <div className="flex flex-col lg:flex-row">
-            <span className="text-gray-500 dark:text-[#9BA1AE]">{day}....</span>
-            <span className="text-gray-500 dark:text-[#9BA1AE]">
-              {leaveRequestsNum}
-            </span>
-          </div>
+          <p className="text-sm text-gray-500">
+            {formatToday()} · {leaveRequestsNum} leave requests to review
+          </p>
         </div>
       )}
-      <div className="grid grid-cols-2 gap-5 mx-8">
+
+      <div className="flex flex-wrap items-center gap-2">
         <button
+          type="button"
           disabled={loading}
-          onClick={() => {
-            postAnnouncement();
-            setShowPostAnnouncementModal();
-          }}
-          className=" btn btn-active hover:bg-gray-700  rounded-xl transition py-7 md:py-4 disabled:opacity-50 dark:border-[#292E3A] dark:bg-[#20242D] dark:text-[#E4E7EB]"
+          aria-haspopup="dialog"
+          onClick={postAnnouncement}
+          className={`${btnOutline} px-4 py-2 disabled:cursor-not-allowed disabled:opacity-50`}
         >
-          + Post Announcement
+          <FiPlus size={16} strokeWidth={3} />
+          Post Announcement
         </button>
         <button
+          type="button"
           disabled={loading}
-          onClick={() => {
-            addEmployee();
-            setShowAddEmployeeModal(true);
-          }}
-          className=" btn btn-primary hover:bg-blue-700  rounded-xl transition py-7 md:py-4 disabled:opacity-50"
+          aria-haspopup="dialog"
+          onClick={addEmployee}
+          className={`${btnPrimary} px-4 py-2 disabled:cursor-not-allowed disabled:opacity-50`}
         >
-          + Add Employee
+          <FiPlus size={16} strokeWidth={3} />
+          Add Employee
         </button>
       </div>
     </div>

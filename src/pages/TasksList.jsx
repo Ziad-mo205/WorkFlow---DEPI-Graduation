@@ -44,7 +44,7 @@ const TasksList = () => {
   });
 
   return (
-    <div className="min-h-full bg-slate-50 p-4 sm:p-6 lg:p-8">
+    <div>
       <TasksToolbar
         search={search}
         onSearchChange={setSearch}
@@ -61,20 +61,20 @@ const TasksList = () => {
 
       <div className="mt-6">
         {tasks.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-300 bg-white py-20 text-center">
-            <h3 className="text-lg font-semibold text-slate-800">
+          <div className="rounded-xl border border-dashed border-gray-300 bg-base-100 py-20 text-center">
+            <h3 className="text-lg font-semibold text-gray-800">
               No tasks yet
             </h3>
-            <p className="mt-2 text-slate-500">
+            <p className="mt-2 text-gray-500">
               Click "Create Task" to add your first task.
             </p>
           </div>
         ) : filteredTasks.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-300 bg-white py-20 text-center">
-            <h3 className="text-lg font-semibold text-slate-800">
+          <div className="rounded-xl border border-dashed border-gray-300 bg-base-100 py-20 text-center">
+            <h3 className="text-lg font-semibold text-gray-800">
               No matching tasks
             </h3>
-            <p className="mt-2 text-slate-500">
+            <p className="mt-2 text-gray-500">
               Try a different search or filter.
             </p>
           </div>

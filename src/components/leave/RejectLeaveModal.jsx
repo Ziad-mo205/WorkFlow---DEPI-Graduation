@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import { FiX } from 'react-icons/fi';
+import { useState } from "react";
+import { FiX } from "react-icons/fi";
 
 const RejectLeaveModal = ({ request, onClose, onConfirmReject }) => {
-  const [reason, setReason] = useState('');
+  const [reason, setReason] = useState("");
 
   if (!request) return null;
 
@@ -10,13 +10,13 @@ const RejectLeaveModal = ({ request, onClose, onConfirmReject }) => {
     e.preventDefault();
     if (!reason.trim()) return;
     onConfirmReject(request.id, reason.trim());
-    setReason('');
+    setReason("");
     onClose();
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
+      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-base-100 p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
         {/* Header */}
         <div className="flex items-start justify-between">
           <div>
@@ -24,7 +24,8 @@ const RejectLeaveModal = ({ request, onClose, onConfirmReject }) => {
               Reject leave request?
             </h2>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              {request.employee} · {request.leaveType} · {request.startDate} – {request.endDate}
+              {request.employee} · {request.leaveType} · {request.startDate} –{" "}
+              {request.endDate}
             </p>
           </div>
           <button
@@ -47,7 +48,7 @@ const RejectLeaveModal = ({ request, onClose, onConfirmReject }) => {
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="Please write a reason for the employee."
-              className="w-full resize-none rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-900 outline-none transition focus:border-red-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              className="w-full resize-none rounded-xl border border-slate-200 bg-base-100 p-3 text-sm text-slate-900 outline-none transition focus:border-red-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
             />
           </div>
 

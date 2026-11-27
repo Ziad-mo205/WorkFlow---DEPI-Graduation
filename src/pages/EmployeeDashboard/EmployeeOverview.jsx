@@ -1,64 +1,38 @@
-// import CreateTaskModal from "../../components/tasks/CreateTaskModal";
 import { useContext } from "react";
+import { Link } from "react-router-dom";
+import { FiPlus } from "react-icons/fi";
 import { EmployeeData, Loading } from "./../EmployeeDashboard";
+import { btnPrimary } from "../../styles/ui";
+import { formatToday, getGreeting } from "../../utils/dateText";
+
+const skeleton = "rounded bg-gray-200 animate-pulse";
 
 const EmployeeOverview = () => {
-  const employee = useContext(EmployeeData);
-  const employeeName = employee.employeeName;
-  const tasksThisWeek = employee.tasksThisWeek;
+  const { employeeName, tasksThisWeek } = useContext(EmployeeData);
   const loading = useContext(Loading);
-  // const { requestLeave } = useContext();
-
-  let message;
-  const hour = new Date().getHours();
-  if (hour < 12) {
-    message = "Good Morning";
-  } else if (hour < 17) {
-    message = "Good Afternoon";
-  } else if (hour < 21) {
-    message = "Good Evening";
-  } else {
-    message = "Good Night";
-  }
-  const day = new Date().toLocaleDateString("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
-  const skeleton = "bg-gray-200 dark:bg-gray-700/70 rounded animate-pulse";
 
   return (
-    <div className="flex mx-8 justify-between flex-col lg:flex-row ">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       {loading ? (
-        <div className="m-1 ">
-          <div className={`h-6 w-48 ${skeleton} mb-2`}></div>
-
-          <div className="flex flex-col lg:flex-row gap-1">
-            <div className={`h-4 w-52 ${skeleton}`}></div>
-            <div className={`h-4 w-48 ${skeleton}`}></div>
-          </div>
+        <div>
+          <div className={`mb-2 h-7 w-48 ${skeleton}`} />
+          <div className={`h-4 w-72 max-w-full ${skeleton}`} />
         </div>
       ) : (
-        <div className="flex flex-col text-center p-4 lg:text-start lg:p-0">
-          <h2 className="font-bold max-lg:text-2xl dark:text-[#E4E7EB]">
-            {message}, {employeeName}
+        <div>
+          <h2 className="text-2xl font-bold leading-tight text-gray-900">
+            {getGreeting()}, {employeeName}
           </h2>
-          <div className="flex flex-col lg:flex-row">
-            <span className="text-gray-500 dark:text-[#9BA1AE]">{day}....</span>
-            <span className="text-gray-500 dark:text-[#9BA1AE]">
-              {tasksThisWeek} tasks due this week
-            </span>
-          </div>
+          <p className="text-sm text-gray-500">
+            {formatToday()} · {tasksThisWeek} tasks due this week
+          </p>
         </div>
       )}
-      <button
-        disabled={loading}
-        // onClick={requestLeave}
-        className=" btn btn-primary hover:bg-blue-700  rounded-xl transition py-7 md:py-4 disabled:opacity-50"
-      >
-        + Request Leave
-      </button>
+
+      <Link to="/leave-requests" className={`${btnPrimary} px-4 py-2`}>
+        <FiPlus size={16} strokeWidth={3} />
+        Request Leave
+      </Link>
     </div>
   );
 };

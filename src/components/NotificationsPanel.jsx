@@ -36,7 +36,7 @@ function NotificationsPanel({
         if (e.target === e.currentTarget) onClose();
       }}
       aria-labelledby="notifications-title"
-      className="my-0 ml-auto mr-0 h-dvh max-h-none w-full max-w-sm bg-white p-0 text-gray-900 shadow-2xl transition-transform duration-200 backdrop:bg-black/40 starting:translate-x-full open:flex open:flex-col"
+      className="my-0 ml-auto mr-0 h-dvh max-h-none w-full max-w-sm bg-base-100 p-0 text-gray-900 shadow-2xl transition-transform duration-200 backdrop:bg-black/40 starting:translate-x-full open:flex open:flex-col dark:backdrop:bg-black/60"
     >
       <div className="flex items-start justify-between px-5 pb-3 pt-5">
         <h2
@@ -79,7 +79,7 @@ function NotificationsPanel({
           type="button"
           onClick={onMarkAllRead}
           disabled={unreadCount === 0}
-          className={`rounded-md px-1.5 py-1 text-sm font-semibold text-brand transition-colors hover:bg-[#eef2ff] hover:text-[#3730b8] active:bg-[#e0e7ff] disabled:cursor-not-allowed disabled:text-gray-400 disabled:hover:bg-transparent ${focusRing}`}
+          className={`rounded-md px-1.5 py-1 text-sm font-semibold text-brand-fg-fg transition-colors hover:bg-brand-soft hover:text-brand-fg-fg-hover active:bg-brand-soft-hover disabled:cursor-not-allowed disabled:text-gray-400 disabled:hover:bg-transparent ${focusRing}`}
         >
           Mark all as read
         </button>

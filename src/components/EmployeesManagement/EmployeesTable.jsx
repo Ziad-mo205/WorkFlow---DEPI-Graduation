@@ -1,21 +1,18 @@
-import { FiEdit2, FiShield, FiUserX } from 'react-icons/fi';
+import { FiEdit2, FiShield, FiUserX } from "react-icons/fi";
 
 const STATUS_BADGE = {
   Active:
-    'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-400',
-  'On Leave':
-    'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-400',
-  Inactive:
-    'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400',
+    "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-400",
+  "On Leave":
+    "bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-400",
+  Inactive: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400",
 };
 
 const ROLE_BADGE = {
   Admin:
-    'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-400',
-  Manager:
-    'bg-sky-100 text-sky-800 dark:bg-sky-950/70 dark:text-sky-400',
-  Employee:
-    'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
+    "bg-indigo-100 text-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-400",
+  Manager: "bg-sky-100 text-sky-800 dark:bg-sky-950/70 dark:text-sky-400",
+  Employee: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
 };
 
 const EmployeesTable = ({
@@ -28,7 +25,7 @@ const EmployeesTable = ({
   return (
     <>
       {/* Desktop Table */}
-      <div className="hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs md:block dark:border-slate-800 dark:bg-slate-900">
+      <div className="hidden overflow-x-auto rounded-2xl border border-slate-200 bg-base-100 shadow-xs md:block dark:border-slate-800 dark:bg-slate-900">
         <table className="w-full border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-slate-100 text-[11px] font-semibold tracking-wider text-slate-500 uppercase dark:border-slate-800 dark:text-slate-400">
@@ -120,12 +117,12 @@ const EmployeesTable = ({
                       >
                         <FiShield className="h-4 w-4" />
                       </button>
-                      {emp.status !== 'Inactive' && (
+                      {emp.status !== "Inactive" && (
                         <button
                           type="button"
                           onClick={() => onDeactivate(emp)}
                           title="Deactivate employee"
-                          className="cursor-pointer rounded-lg p-1.5 text-slate-500 transition hover:bg-red-50 hover:text-red-600 dark:text-slate-400 dark:hover:bg-red-950/50 dark:hover:text-red-400"
+                          className="cursor-pointer rounded-lg p-1.5 text-slate-500 transition hover:bg-red-50 hover:text-red-600 dark:hover:text-red-400 dark:text-slate-400 dark:hover:bg-red-950/50 dark:hover:text-red-400"
                         >
                           <FiUserX className="h-4 w-4" />
                         </button>
@@ -144,7 +141,7 @@ const EmployeesTable = ({
         {employees.map((emp) => (
           <div
             key={emp.id}
-            className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+            className="rounded-2xl border border-slate-200 bg-base-100 p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">

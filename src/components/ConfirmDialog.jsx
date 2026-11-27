@@ -23,7 +23,7 @@ function ConfirmDialog({
       aria-describedby="confirm-message"
       className="modal"
     >
-      <div className="modal-box max-w-sm rounded-2xl border border-gray-200 bg-white p-5 shadow-xl sm:p-6">
+      <div className="modal-box max-w-sm rounded-2xl border border-gray-200 bg-base-100 p-5 shadow-xl sm:p-6">
         <h2 id="confirm-title" className="text-lg font-bold text-gray-900">
           {title}
         </h2>

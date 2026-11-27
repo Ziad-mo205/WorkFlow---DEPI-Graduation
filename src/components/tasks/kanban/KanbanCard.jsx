@@ -16,11 +16,11 @@ function KanbanCard({ task, canManage, onEdit, onDelete }) {
   useDismiss(menuRef, menuOpen, () => setMenuOpen(false));
 
   return (
-    <li className="group relative rounded-xl border border-gray-200 bg-white p-3.5 shadow-sm transition-shadow hover:border-gray-300 hover:shadow-md has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-brand">
+    <li className="group relative rounded-xl border border-gray-200 bg-base-100 p-3.5 shadow-sm transition-shadow hover:border-gray-300 hover:shadow-md has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-brand">
       <div className="flex items-start justify-between gap-2">
         <Link
           to={`/tasks/${task.code}`}
-          className="min-w-0 wrap-break-words text-[15px] font-bold leading-snug text-gray-900 outline-none transition-colors after:absolute after:inset-0 after:rounded-xl group-hover:text-brand"
+          className="min-w-0 wrap-break-word text-[15px] font-bold leading-snug text-gray-900 outline-none transition-colors after:absolute after:inset-0 after:rounded-xl group-hover:text-brand-fg-fg"
         >
           {task.title}
         </Link>
@@ -46,7 +46,7 @@ function KanbanCard({ task, canManage, onEdit, onDelete }) {
             {menuOpen && (
               <div
                 role="menu"
-                className="absolute right-0 top-full mt-1 w-36 rounded-lg border border-gray-200 bg-white p-1 shadow-lg"
+                className="absolute right-0 top-full mt-1 w-36 rounded-lg border border-gray-200 bg-base-100 p-1 shadow-lg"
               >
                 <button
                   type="button"
@@ -55,7 +55,7 @@ function KanbanCard({ task, canManage, onEdit, onDelete }) {
                     setMenuOpen(false);
                     onEdit(task);
                   }}
-                  className={`${menuItem} text-gray-800 hover:bg-[#eef2ff] hover:text-brand active:bg-[#e0e7ff]`}
+                  className={`${menuItem} text-gray-800 hover:bg-brand-soft hover:text-brand-fg-fg active:bg-brand-soft-hover`}
                 >
                   <FiEdit2 size={15} />
                   Edit
@@ -67,7 +67,7 @@ function KanbanCard({ task, canManage, onEdit, onDelete }) {
                     setMenuOpen(false);
                     onDelete(task);
                   }}
-                  className={`${menuItem} text-red-600 hover:bg-red-50 active:bg-red-100`}
+                  className={`${menuItem} dark:text-red-400 hover:bg-red-50 active:bg-red-100 dark:text-red-400 dark:hover:bg-red-500/15 dark:active:bg-red-500/25`}
                 >
                   <FiTrash2 size={15} />
                   Delete
@@ -78,7 +78,7 @@ function KanbanCard({ task, canManage, onEdit, onDelete }) {
         )}
       </div>
 
-      <p className="mt-0.5 text-sm text-slate-500">{task.project}</p>
+      <p className="mt-0.5 text-sm text-gray-500">{task.project}</p>
 
       <div className="mt-2.5 flex items-center justify-between gap-2">
         <span
@@ -91,7 +91,9 @@ function KanbanCard({ task, canManage, onEdit, onDelete }) {
 
       <p
         className={`mt-2.5 text-sm ${
-          isOverdue(task) ? "font-medium text-red-600" : "text-gray-500"
+          isOverdue(task)
+            ? "font-medium text-red-700 dark:text-red-400 dark:text-red-400"
+            : "text-gray-500"
         }`}
       >
         Due {formatDate(task.dueDate)}

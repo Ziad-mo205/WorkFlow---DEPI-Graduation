@@ -8,10 +8,12 @@ export const statuses = [
 export const priorities = ["Urgent", "High", "Medium", "Low"];
 
 export const priorityStyles = {
-  Urgent: "bg-red-100 text-red-700",
-  High: "bg-orange-100 text-orange-700",
-  Medium: "bg-blue-100 text-blue-700",
-  Low: "bg-slate-100 text-slate-600",
+  Urgent:
+    "dark:bg-red-500/15 dark:text-red-300 dark:bg-red-500/15 dark:text-red-300",
+  High: "dark:bg-orange-500/15 dark:text-orange-300 dark:bg-orange-500/15 dark:text-orange-300",
+  Medium:
+    "dark:bg-blue-500/15 dark:text-blue-300 dark:bg-blue-500/15 dark:text-blue-300",
+  Low: "bg-gray-100 text-gray-600",
 };
 
 export const formatDate = (isoDate) =>

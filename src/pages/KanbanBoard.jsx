@@ -9,7 +9,7 @@ import { currentUser } from "../data/currentUser";
 import { statuses } from "../data/tasks";
 
 const emptyBox =
-  "rounded-xl border border-dashed border-gray-300 bg-white py-20 text-center";
+  "rounded-xl border border-dashed border-gray-300 bg-base-100 py-20 text-center";
 
 function KanbanBoard() {
   const { tasks, addTask, editTask, deleteTask } = useTasks();
@@ -112,7 +112,7 @@ function KanbanBoard() {
         <EditTaskModal
           task={editingTask}
           onClose={() => setEditingTask(null)}
-          onSave={(fields) => editTask(editingTask.id, fields)}
+          onSave={editTask}
         />
       )}
     </div>

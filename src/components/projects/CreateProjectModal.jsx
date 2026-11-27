@@ -33,7 +33,7 @@ const formatDate = (value) =>
     : "";
 
 const fieldClass =
-  "block w-full min-w-0 rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 transition-colors hover:border-gray-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-[#c7c9f9]";
+  "block w-full min-w-0 rounded-lg border border-gray-300 bg-base-100 px-3 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 transition-colors hover:border-gray-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-border";
 
 function Field({ label, htmlFor, className = "", children }) {
   return (
@@ -64,7 +64,7 @@ function SelectField({ id, value, onChange, options }) {
           </option>
         ))}
       </select>
-      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-700">
+      <span className="pointer-events-none absolute right-3 top-1/2 -trangray-y-1/2 text-xs text-gray-700">
         ▾
       </span>
     </div>
@@ -141,7 +141,7 @@ function CreateProjectModal({ onClose, onSave }) {
       aria-labelledby="create-project-title"
       className="modal"
     >
-      <div className="modal-box max-w-2xl rounded-2xl border border-gray-200 bg-white p-5 shadow-xl sm:p-6">
+      <div className="modal-box max-w-2xl rounded-2xl border border-gray-200 bg-base-100 p-5 shadow-xl sm:p-6">
         <form onSubmit={handleSubmit}>
           <h2
             id="create-project-title"
@@ -239,7 +239,7 @@ function CreateProjectModal({ onClose, onSave }) {
                 {selected.map((member) => (
                   <span
                     key={member.name}
-                    className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white py-1 pl-1.5 pr-2.5 text-sm text-gray-800"
+                    className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-base-100 py-1 pl-1.5 pr-2.5 text-sm text-gray-800"
                   >
                     <MemberAvatar member={member} />
                     {member.name}
@@ -259,7 +259,7 @@ function CreateProjectModal({ onClose, onSave }) {
                     type="button"
                     aria-expanded={showPicker}
                     onClick={() => setShowPicker((prev) => !prev)}
-                    className="cursor-pointer rounded-full border border-[#c7c9f9] bg-[#eef2ff] px-3 py-1 text-sm font-medium text-brand transition-colors hover:border-brand hover:bg-[#e0e7ff] active:bg-[#d4dbff]"
+                    className="cursor-pointer rounded-full border border-brand-border bg-brand-soft px-3 py-1 text-sm font-medium text-brand-fg transition-colors hover:border-brand hover:bg-brand-soft-hover active:bg-brand-soft-hover"
                   >
                     + Add member
                   </button>
@@ -267,13 +267,13 @@ function CreateProjectModal({ onClose, onSave }) {
               </div>
 
               {showPicker && available.length > 0 && (
-                <ul className="mt-2 max-h-44 overflow-y-auto rounded-lg border border-gray-200 bg-white p-1">
+                <ul className="mt-2 max-h-44 overflow-y-auto rounded-lg border border-gray-200 bg-base-100 p-1">
                   {available.map((member) => (
                     <li key={member.name}>
                       <button
                         type="button"
                         onClick={() => addMember(member.name)}
-                        className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-gray-900 transition-colors hover:bg-[#eef2ff] hover:text-brand"
+                        className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-gray-900 transition-colors hover:bg-brand-soft hover:text-brand-fg"
                       >
                         <MemberAvatar member={member} />
                         {member.name}
@@ -286,7 +286,10 @@ function CreateProjectModal({ onClose, onSave }) {
           </div>
 
           {error && (
-            <p role="alert" className="mt-4 text-sm font-medium text-red-600">
+            <p
+              role="alert"
+              className="mt-4 text-sm font-medium text-red-600 dark:text-red-400"
+            >
               {error}
             </p>
           )}

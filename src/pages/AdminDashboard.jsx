@@ -230,16 +230,15 @@ function AdminDashboard() {
   return (
     <AdminData.Provider value={adminData}>
       <Loading.Provider value={loading}>
-        <div className="dark:bg-[#0E1115] flex flex-col max-lg:gap-3">
+        <div className="flex flex-col gap-4">
           <AdminOverview
             addEmployee={addEmployee}
             postAnnouncement={postAnnouncement}
-            setShowAddEmployeeModal={setShowAddEmployeeModal}
-            setShowPostAnnouncementModal={setShowPostAnnouncementModal}
           />
           <OverviewCards />
           <Insights />
           <RecentActivity />
+
           {showAddEmployeeModal && (
             <AddEmployeeModal
               onClose={onCloseAddEmployee}
@@ -248,8 +247,9 @@ function AdminDashboard() {
           )}
           {showPostAnnouncementModal && (
             <CreateAnnouncementModal
+              isOpen
               onClose={onClosePostAnnouncement}
-              onSubmit={onSubmitPostAnnouncement}
+              onSave={onSubmitPostAnnouncement}
             />
           )}
         </div>

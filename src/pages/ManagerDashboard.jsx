@@ -2,7 +2,13 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { FiPlus, FiEye, FiEdit2, FiTrash2 } from "react-icons/fi";
 import CreateProjectModal from "../components/projects/CreateProjectModal";
-import { focusRing, btnPrimary } from "../styles/ui";
+import {
+  focusRing,
+  btnPrimary,
+  pillBase,
+  pillActive,
+  pillIdle,
+} from "../styles/ui";
 
 const stats = [
   {
@@ -22,14 +28,14 @@ const stats = [
   {
     label: "Completed This Week",
     value: "19",
-    valueColor: "text-green-600",
+    valueColor: "text-green-600 dark:text-green-400",
     note: "+24% vs last week",
     noteColor: "text-gray-500",
   },
   {
     label: "Overdue",
     value: "4",
-    valueColor: "text-red-600",
+    valueColor: "dark:text-red-400 dark:text-red-400",
     note: "Needs attention",
     noteColor: "text-gray-500",
   },
@@ -126,32 +132,38 @@ const employees = [
 ];
 
 const priorityStyles = {
-  Urgent: "bg-red-100 text-red-600",
-  High: "bg-orange-100 text-amber-700",
-  Medium: "bg-blue-100 text-blue-700",
+  Urgent: "bg-red-100 dark:text-red-400 dark:bg-red-500/15 dark:text-red-300",
+  High: "bg-orange-100 text-amber-700 dark:bg-orange-500/15 dark:text-orange-300",
+  Medium:
+    "dark:bg-blue-500/15 dark:text-blue-300 dark:bg-blue-500/15 dark:text-blue-300",
   Low: "bg-gray-100 text-gray-600",
 };
 
 const statusStyles = {
-  "In Progress": "bg-orange-100 text-orange-700",
-  Review: "bg-blue-100 text-blue-700",
+  "In Progress":
+    "dark:bg-orange-500/15 dark:text-orange-300 dark:bg-orange-500/15 dark:text-orange-300",
+  Review:
+    "dark:bg-blue-500/15 dark:text-blue-300 dark:bg-blue-500/15 dark:text-blue-300",
   "To Do": "bg-gray-100 text-gray-700",
-  Completed: "bg-green-100 text-green-700",
+  Completed:
+    "dark:bg-green-500/15 dark:text-green-300 dark:bg-green-500/15 dark:text-green-300",
 };
 
 const roleStyles = {
-  Employee: "bg-green-100 text-green-700",
-  Manager: "bg-blue-100 text-blue-700",
+  Employee:
+    "dark:bg-green-500/15 dark:text-green-300 dark:bg-green-500/15 dark:text-green-300",
+  Manager:
+    "dark:bg-blue-500/15 dark:text-blue-300 dark:bg-blue-500/15 dark:text-blue-300",
 };
 
-const cardClass = "rounded-xl border border-gray-200 bg-white shadow-sm";
+const cardClass = "rounded-xl border border-gray-200 bg-base-100 shadow-sm";
 
-const linkClass = `text-sm font-semibold text-brand transition-colors hover:text-[#3730b8] hover:underline active:text-[#2e2894] ${focusRing}`;
+const linkClass = `text-sm font-semibold text-brand-fg-fg transition-colors hover:text-brand-fg-fg-hover hover:underline active:text-brand-fg-fg-hover ${focusRing}`;
 
 const iconBtn = `flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md border transition-colors ${focusRing}`;
-const iconView = `${iconBtn} border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:bg-gray-100 active:bg-gray-200`;
-const iconEdit = `${iconBtn} border-[#c7c9f9] bg-white text-brand hover:border-brand hover:bg-[#eef2ff] active:bg-[#e0e7ff]`;
-const iconDelete = `${iconBtn} border-red-200 bg-red-50 text-red-500 hover:border-red-300 hover:bg-red-100 active:bg-red-200`;
+const iconView = `${iconBtn} border-gray-200 bg-base-100 text-gray-700 hover:border-gray-300 hover:bg-gray-100 active:bg-gray-200`;
+const iconEdit = `${iconBtn} border-brand-border bg-base-100 text-brand-fg-fg hover:border-brand hover:bg-brand-soft active:bg-brand-soft-hover`;
+const iconDelete = `${iconBtn} border-red-200 bg-red-50 text-red-500 hover:border-red-300 hover:bg-red-100 active:bg-red-200 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400 dark:hover:border-red-400/50 dark:hover:bg-red-500/20 dark:active:bg-red-500/30`;
 
 function Avatar({ person }) {
   return (
@@ -216,11 +228,7 @@ function ManagerDashboard() {
   const [isProjectModalOpen, setIsProjectModalOpen] = useState(false);
 
   const pillClass = (name) =>
-    `cursor-pointer rounded-full border px-3.5 py-1 text-sm font-medium transition-colors ${focusRing} ${
-      filter === name
-        ? "border-[#c7c9f9] bg-[#eef2ff] text-brand"
-        : "border-gray-300 bg-white text-gray-600 hover:border-[#c7c9f9] hover:bg-[#eef2ff] hover:text-brand active:bg-[#e0e7ff]"
-    }`;
+    `${pillBase} ${filter === name ? pillActive : pillIdle}`;
 
   return (
     <div className="flex flex-col gap-4">
@@ -383,7 +391,7 @@ function ManagerDashboard() {
               <h2 className="mr-1 text-lg font-bold text-gray-900">
                 Employees
               </h2>
-              <span className="rounded-full border border-[#c7c9f9] bg-[#eef2ff] px-3 py-1 text-sm font-medium text-brand">
+              <span className="rounded-full border border-brand-border bg-brand-soft px-3 py-1 text-sm font-medium text-brand-fg-fg">
                 42 total
               </span>
             </div>

@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 const inputStyle =
-  "mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500";
+  "mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-indigo-500";
 
 const EditTaskModal = ({ task, onClose, onSave }) => {
   const [form, setForm] = useState({
@@ -27,12 +27,12 @@ const EditTaskModal = ({ task, onClose, onSave }) => {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
       <form
         onSubmit={handleSubmit}
-        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-xl bg-white p-5 shadow-xl sm:p-6"
+        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-xl bg-base-100 p-5 shadow-xl sm:p-6"
       >
-        <h2 className="text-xl font-bold text-slate-900">Edit Task</h2>
+        <h2 className="text-xl font-bold text-gray-900">Edit Task</h2>
 
         <div className="mt-4 space-y-4">
-          <label className="block text-sm font-medium text-slate-700">
+          <label className="block text-sm font-medium text-gray-700">
             Task Title
             <input
               name="title"
@@ -43,7 +43,7 @@ const EditTaskModal = ({ task, onClose, onSave }) => {
             />
           </label>
 
-          <label className="block text-sm font-medium text-slate-700">
+          <label className="block text-sm font-medium text-gray-700">
             Project
             <input
               name="project"
@@ -54,7 +54,7 @@ const EditTaskModal = ({ task, onClose, onSave }) => {
             />
           </label>
 
-          <label className="block text-sm font-medium text-slate-700">
+          <label className="block text-sm font-medium text-gray-700">
             Assignee
             <input
               name="assignee"
@@ -66,7 +66,7 @@ const EditTaskModal = ({ task, onClose, onSave }) => {
           </label>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <label className="block text-sm font-medium text-slate-700">
+            <label className="block text-sm font-medium text-gray-700">
               Priority
               <select
                 name="priority"
@@ -81,7 +81,7 @@ const EditTaskModal = ({ task, onClose, onSave }) => {
               </select>
             </label>
 
-            <label className="block text-sm font-medium text-slate-700">
+            <label className="block text-sm font-medium text-gray-700">
               Status
               <select
                 name="status"
@@ -97,7 +97,7 @@ const EditTaskModal = ({ task, onClose, onSave }) => {
             </label>
           </div>
 
-          <label className="block text-sm font-medium text-slate-700">
+          <label className="block text-sm font-medium text-gray-700">
             Due Date
             <input
               type="date"
@@ -114,7 +114,7 @@ const EditTaskModal = ({ task, onClose, onSave }) => {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100"
+            className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100"
           >
             Cancel
           </button>

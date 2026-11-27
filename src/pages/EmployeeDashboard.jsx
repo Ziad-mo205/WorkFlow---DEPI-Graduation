@@ -130,7 +130,7 @@ const EmployeeDashboard = () => {
   return (
     <EmployeeData.Provider value={employeeData}>
       <Loading.Provider value={loading}>
-        <div className="dark:bg-[#0E1115] flex flex-col max-lg:gap-3">
+        <div className="flex flex-col gap-4">
           <EmployeeOverview />
 
           <EmployeeOverviewCards />

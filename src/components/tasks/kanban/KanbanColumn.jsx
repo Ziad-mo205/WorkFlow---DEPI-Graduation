@@ -6,7 +6,7 @@ function KanbanColumn({ status, tasks, canManage, onEdit, onDelete }) {
   return (
     <section
       aria-labelledby={headingId}
-      className="min-w-0 rounded-xl bg-[#ecedf3] p-2.5"
+      className="min-w-0 rounded-xl bg-board p-2.5"
     >
       <header className="flex items-center justify-between px-1.5 pb-2.5 pt-1">
         <div className="flex items-center gap-2">
@@ -18,7 +18,7 @@ function KanbanColumn({ status, tasks, canManage, onEdit, onDelete }) {
             {status.name}
           </h2>
         </div>
-        <span className="min-w-6 rounded-full bg-white px-2 py-0.5 text-center text-xs font-bold text-gray-700">
+        <span className="min-w-6 rounded-full bg-base-100 px-2 py-0.5 text-center text-xs font-bold text-gray-700">
           {tasks.length}
         </span>
       </header>

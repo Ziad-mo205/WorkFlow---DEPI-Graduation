@@ -1,122 +1,119 @@
 import { useContext } from "react";
 import { AdminData, Loading } from "../AdminDashboard";
+import { getInitials } from "../../utils/initials";
+
+const skeleton = "rounded bg-gray-200 animate-pulse";
+const card =
+  "min-w-0 rounded-2xl border border-gray-200 bg-base-100 p-4 shadow-sm sm:p-5";
+
+const leaveStatusStyles = {
+  Pending:
+    "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300",
+  Approved:
+    "bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-300",
+  Rejected: "bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300",
+};
 
 const Insights = () => {
-  const adminData = useContext(AdminData);
-  const departments = adminData.departments;
-  const leaveRequests = adminData.leaveRequests;
+  const { departments, leaveRequests } = useContext(AdminData);
   const loading = useContext(Loading);
-  const skeleton = "bg-gray-200 dark:bg-gray-700/70 rounded animate-pulse";
+  const pending = leaveRequests.filter(
+    (request) => request.status === "Pending",
+  );
 
   return (
-    <>
-      {loading ? (
-        <div className="flex gap-5 m-2 mx-8 max-lg:flex-col ">
-          {/* Employees by Department Loading */}
-          <div className="bg-white p-2 px-8 rounded-2xl border border-gray-100 shadow-sm basis-2/3 dark:bg-[#171A20] dark:border-[#292E3A]">
-            <div className="h-6 w-56 bg-gray-200 rounded animate-pulse mb-8" />
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+      <section className={`${card} xl:col-span-2`}>
+        <h2 className="text-lg font-bold text-gray-900">
+          Employees by department
+        </h2>
 
-            <div className="flex flex-col gap-3">
-              {[1, 2, 3, 4].map((item) => (
-                <div
-                  key={item}
-                  className="flex justify-between items-center gap-4"
-                >
+        <ul className="mt-4 flex flex-col gap-3">
+          {loading
+            ? [1, 2, 3, 4].map((item) => (
+                <li key={item} className="flex items-center gap-3">
                   <div className={`h-4 w-28 ${skeleton}`} />
-                  <div className={`flex-1 h-2.5 ${skeleton}`} />
+                  <div className={`h-2.5 flex-1 ${skeleton}`} />
                   <div className={`h-4 w-8 ${skeleton}`} />
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Pending Leave Requests Loading */}
-          <div className="bg-white p-2 px-8 rounded-2xl border border-gray-100 shadow-sm basis-1/3 dark:bg-[#171A20] dark:border-[#292E3A]">
-            <div className="h-6 w-52 bg-gray-200 rounded animate-pulse mb-8" />
-
-            <div className="flex flex-col gap-3">
-              {[1, 2, 3].map((item) => (
-                <div
-                  key={item}
-                  className="flex items-center justify-between gap-3 border-b border-gray-100 pb-1 last:border-0"
+                </li>
+              ))
+            : departments.map((department) => (
+                <li
+                  key={department.id}
+                  className="flex items-center gap-3 text-sm sm:gap-4"
                 >
-                  <div className="w-10 h-10 bg-gray-200 rounded-full animate-pulse shrink-0" />
-
-                  <div className="flex flex-col gap-2 basis-1/2">
-                    <div className={`h-4 w-28 ${skeleton}`} />
-                    <div className={`h-3 w-36 ${skeleton}`} />
+                  <span className="w-28 shrink-0 truncate font-medium text-gray-900 sm:w-36">
+                    {department.Name}
+                  </span>
+                  <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-gray-100">
+                    <div
+                      className="h-full rounded-full bg-brand"
+                      style={{ width: `${department.percentage}%` }}
+                    />
                   </div>
-
-                  <div className={`h-5 w-16 ${skeleton}`} />
-                </div>
+                  <span className="w-8 shrink-0 text-right text-gray-500">
+                    {department.num}
+                  </span>
+                </li>
               ))}
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div className="flex gap-5 m-2 mx-8 flex-col lg:flex-row">
-          <div className="bg-white p-2 px-8 rounded-2xl border border-gray-100 shadow-sm basis-2/3 dark:bg-[#171A20] dark:border-[#292E3A]">
-            <span className="font-bold text-lg dark:text-[#E4E7EB]">
-              Employees by department
-            </span>
-            <div>
-              {departments.map((department) => {
-                return (
-                  <div
-                    key={department.id}
-                    className="flex justify-between text-sm m-2 items-center gap-4"
-                  >
-                    <span className="font-medium dark:text-[#E4E7EB]">
-                      {department.Name}
-                    </span>
-                    <div className="w-full bg-gray-100 dark:bg-[#292E3A] h-2.5 rounded-full overflow-hidden">
-                      <div
-                        className="bg-blue-600 h-full rounded-full dark:bg-[#34089d]"
-                        style={{ width: `${department.percentage}%` }}
-                      />
-                    </div>
-                    <span className="text-gray-500 dark:text-[#E4E7EB]">
-                      {department.num}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-          <div className="bg-white p-2 px-8 rounded-2xl border border-gray-100 shadow-sm basis-1/3 dark:bg-[#171A20] dark:border-[#292E3A]">
-            <span className="font-bold text-lg dark:text-[#E4E7EB]">
-              Pending leave requests
-            </span>
-            <div className="space-y-3">
-              {leaveRequests.map((LeaveRequest) => {
-                return (
-                  <div
-                    key={LeaveRequest.id}
-                    className="flex items-center justify-between gap-3 border-b border-gray-100 pb-1 dark:border-[#292E3A] last:border-0"
-                  >
-                    <span className="bg-blue-100 text-blue-600 rounded-full w-10 h-10 flex items-center  font-bold">
-                      {/* <img src="" alt="" /> */}
-                    </span>
-                    <div className="flex flex-col basis-1/2">
-                      <span className="text-sm font-semibold dark:text-[#E4E7EB]">
-                        {LeaveRequest.Name}
-                      </span>
-                      <span className="text-sm text-gray-500 dark:text-[#9BA1AE]">
-                        {LeaveRequest.type}
-                        <span className="text-xs">. {LeaveRequest.time}</span>
-                      </span>
-                    </div>
-                    <span className="bg-orange-50 text-orange-600 text-xs px-2 rounded-lg whitespace-nowrap dark:bg-[#4A2412] dark:text-[#FDB973]">
-                      {LeaveRequest.status}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      )}
-    </>
+        </ul>
+      </section>
+
+      <section className={card}>
+        <h2 className="text-lg font-bold text-gray-900">
+          Pending leave requests
+        </h2>
+
+        <ul className="mt-3 flex flex-col">
+          {loading &&
+            [1, 2, 3].map((item) => (
+              <li
+                key={item}
+                className="flex items-center gap-3 border-b border-gray-100 py-3 last:border-0"
+              >
+                <div
+                  className={`h-10 w-10 shrink-0 rounded-full ${skeleton}`}
+                />
+                <div className="flex-1 space-y-2">
+                  <div className={`h-4 w-28 ${skeleton}`} />
+                  <div className={`h-3 w-36 max-w-full ${skeleton}`} />
+                </div>
+              </li>
+            ))}
+
+          {!loading &&
+            pending.map((request) => (
+              <li
+                key={request.id}
+                className="flex items-center gap-3 border-b border-gray-100 py-3 last:border-0"
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-bold text-brand-fg">
+                  {getInitials(request.Name)}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-gray-900">
+                    {request.Name}
+                  </p>
+                  <p className="truncate text-xs text-gray-500">
+                    {request.type} · {request.time}
+                  </p>
+                </div>
+                <span
+                  className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${leaveStatusStyles[request.status]}`}
+                >
+                  {request.status}
+                </span>
+              </li>
+            ))}
+
+          {!loading && pending.length === 0 && (
+            <li className="py-6 text-center text-sm text-gray-500">
+              No pending requests.
+            </li>
+          )}
+        </ul>
+      </section>
+    </div>
   );
 };
 

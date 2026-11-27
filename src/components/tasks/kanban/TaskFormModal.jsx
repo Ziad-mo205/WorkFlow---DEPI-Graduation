@@ -16,7 +16,7 @@ const emptyForm = {
 };
 
 const fieldClass =
-  "block w-full min-w-0 rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 transition-colors hover:border-gray-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-[#c7c9f9]";
+  "block w-full min-w-0 rounded-lg border border-gray-300 bg-base-100 px-3 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 transition-colors hover:border-gray-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-border";
 
 function Field({ label, htmlFor, className = "", children }) {
   return (
@@ -55,7 +55,7 @@ function SelectField({ id, value, onChange, options, placeholder, required }) {
       </select>
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-700"
+        className="pointer-events-none absolute right-3 top-1/2 -trangray-y-1/2 text-xs text-gray-700"
       >
         ▾
       </span>
@@ -111,7 +111,7 @@ function TaskFormModal({ task, onClose, onSave }) {
       aria-labelledby="task-form-title"
       className="modal"
     >
-      <div className="modal-box max-w-2xl rounded-2xl border border-gray-200 bg-white p-5 shadow-xl sm:p-6">
+      <div className="modal-box max-w-2xl rounded-2xl border border-gray-200 bg-base-100 p-5 shadow-xl sm:p-6">
         <form onSubmit={handleSubmit}>
           <h2 id="task-form-title" className="text-xl font-bold text-gray-900">
             {isEdit ? "Edit task" : "Create new task"}
@@ -211,7 +211,10 @@ function TaskFormModal({ task, onClose, onSave }) {
           </div>
 
           {error && (
-            <p role="alert" className="mt-4 text-sm font-medium text-red-600">
+            <p
+              role="alert"
+              className="mt-4 text-sm font-medium text-red-700 dark:text-red-400"
+            >
               {error}
             </p>
           )}

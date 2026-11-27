@@ -1,26 +1,29 @@
-import { useState } from 'react';
-import { FiX } from 'react-icons/fi';
+import { useState } from "react";
+import { FiX } from "react-icons/fi";
 
 const ROLE_OPTIONS = [
   {
-    value: 'Admin',
-    title: 'Admin',
-    description: 'Full access, including employees, roles, and settings.',
+    value: "Admin",
+    title: "Admin",
+    description: "Full access, including employees, roles, and settings.",
   },
   {
-    value: 'Manager',
-    title: 'Manager',
-    description: 'Manages projects, tasks, and leave requests. Views employees.',
+    value: "Manager",
+    title: "Manager",
+    description:
+      "Manages projects, tasks, and leave requests. Views employees.",
   },
   {
-    value: 'Employee',
-    title: 'Employee',
-    description: 'Works on assigned tasks and requests leave.',
+    value: "Employee",
+    title: "Employee",
+    description: "Works on assigned tasks and requests leave.",
   },
 ];
 
 const ChangeRoleModal = ({ employee, onClose, onSaveRole }) => {
-  const [selectedRole, setSelectedRole] = useState(employee?.role || 'Employee');
+  const [selectedRole, setSelectedRole] = useState(
+    employee?.role || "Employee",
+  );
 
   if (!employee) return null;
 
@@ -32,7 +35,7 @@ const ChangeRoleModal = ({ employee, onClose, onSaveRole }) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
+      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-base-100 p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
         {/* Header */}
         <div className="flex items-start justify-between border-b border-slate-100 pb-4 dark:border-slate-800">
           <div>
@@ -40,7 +43,7 @@ const ChangeRoleModal = ({ employee, onClose, onSaveRole }) => {
               Change role
             </h2>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              {employee.name} · {employee.jobTitle} · currently{' '}
+              {employee.name} · {employee.jobTitle} · currently{" "}
               <span className="font-semibold text-slate-700 dark:text-slate-200">
                 {employee.role}
               </span>
@@ -63,8 +66,8 @@ const ChangeRoleModal = ({ employee, onClose, onSaveRole }) => {
                 key={opt.value}
                 className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition ${
                   active
-                    ? 'border-indigo-600 bg-indigo-50/50 dark:border-indigo-500 dark:bg-indigo-950/40'
-                    : 'border-slate-200 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/50'
+                    ? "border-indigo-600 bg-indigo-50/50 dark:border-indigo-500 dark:bg-indigo-950/40"
+                    : "border-slate-200 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/50"
                 }`}
               >
                 <input

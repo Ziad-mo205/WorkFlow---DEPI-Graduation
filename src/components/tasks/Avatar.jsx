@@ -7,7 +7,6 @@ const avatarColors = [
   "bg-violet-500",
 ];
 
-// "Sara Mostafa" -> "SM"
 const getInitials = (name) =>
   name
     .split(" ")
