@@ -121,7 +121,7 @@ const LeaveRequestsTable = ({
                         <button
                           type="button"
                           onClick={() => onOpenReject(item)}
-                          className="cursor-pointer rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 dark:text-red-400 transition hover:bg-red-100 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-400"
+                          className="cursor-pointer rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 dark:text-red-400 transition hover:bg-red-100 dark:border-red-900/60 dark:bg-red-950/40"
                         >
                           Reject
                         </button>
@@ -133,7 +133,7 @@ const LeaveRequestsTable = ({
                     <button
                       type="button"
                       onClick={() => handleCancelClick(item)}
-                      className="cursor-pointer text-xs font-medium text-red-700 dark:text-red-400 transition hover:text-red-700 dark:text-red-400"
+                      className="cursor-pointer text-xs font-medium text-red-700 dark:text-red-400 transition hover:text-red-700"
                     >
                       Cancel request
                     </button>
@@ -145,7 +145,6 @@ const LeaveRequestsTable = ({
         </table>
       </div>
 
-      {/* Mobile Cards */}
       <div className="space-y-3 md:hidden">
         {requests.map((item) => (
           <div
@@ -187,7 +186,7 @@ const LeaveRequestsTable = ({
                 <button
                   type="button"
                   onClick={() => onOpenReject(item)}
-                  className="flex-1 cursor-pointer rounded-lg border border-red-200 bg-red-50 py-1.5 text-xs font-medium text-red-700 dark:text-red-400 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-400"
+                  className="flex-1 cursor-pointer rounded-lg border border-red-200 bg-red-50 py-1.5 text-xs font-medium text-red-700 dark:text-red-400 dark:border-red-900/60 dark:bg-red-950/40"
                 >
                   Reject
                 </button>
@@ -199,7 +198,7 @@ const LeaveRequestsTable = ({
                 <button
                   type="button"
                   onClick={() => handleCancelClick(item)}
-                  className="cursor-pointer text-xs font-medium text-red-700 dark:text-red-400 dark:text-red-400"
+                  className="cursor-pointer text-xs font-medium text-red-700 dark:text-red-400"
                 >
                   Cancel request
                 </button>

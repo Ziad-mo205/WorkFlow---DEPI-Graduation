@@ -67,7 +67,7 @@ function KanbanCard({ task, canManage, onEdit, onDelete }) {
                     setMenuOpen(false);
                     onDelete(task);
                   }}
-                  className={`${menuItem} dark:text-red-400 hover:bg-red-50 active:bg-red-100 dark:text-red-400 dark:hover:bg-red-500/15 dark:active:bg-red-500/25`}
+                  className={`${menuItem} dark:text-red-400 hover:bg-red-50 active:bg-red-100 dark:hover:bg-red-500/15 dark:active:bg-red-500/25`}
                 >
                   <FiTrash2 size={15} />
                   Delete
@@ -92,7 +92,7 @@ function KanbanCard({ task, canManage, onEdit, onDelete }) {
       <p
         className={`mt-2.5 text-sm ${
           isOverdue(task)
-            ? "font-medium text-red-700 dark:text-red-400 dark:text-red-400"
+            ? "font-medium text-red-700 dark:text-red-400"
             : "text-gray-500"
         }`}
       >

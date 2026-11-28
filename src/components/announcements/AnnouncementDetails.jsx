@@ -10,7 +10,7 @@ const AnnouncementDetails = ({
 }) => {
   if (!announcement) {
     return (
-      <div className="flex h-full min-h-[320px] items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-base-100 p-8 text-center dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex h-full min-h-80 items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-base-100 p-8 text-center dark:border-slate-800 dark:bg-slate-900">
         <p className="text-sm text-slate-500 dark:text-slate-400">
           Select an announcement to view its full details.
         </p>
@@ -107,7 +107,7 @@ const AnnouncementDetails = ({
           <button
             type="button"
             onClick={handleDeleteClick}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-medium text-red-700 dark:text-red-400 transition hover:bg-red-100 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-400 dark:hover:bg-red-950/70"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-medium text-red-700 dark:text-red-400 transition hover:bg-red-100 dark:border-red-900/60 dark:bg-red-950/40 dark:hover:bg-red-950/70"
           >
             <FiTrash2 className="h-3.5 w-3.5" />
             Delete

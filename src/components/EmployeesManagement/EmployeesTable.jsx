@@ -122,7 +122,7 @@ const EmployeesTable = ({
                           type="button"
                           onClick={() => onDeactivate(emp)}
                           title="Deactivate employee"
-                          className="cursor-pointer rounded-lg p-1.5 text-slate-500 transition hover:bg-red-50 hover:text-red-600 dark:hover:text-red-400 dark:text-slate-400 dark:hover:bg-red-950/50 dark:hover:text-red-400"
+                          className="cursor-pointer rounded-lg p-1.5 text-slate-500 transition hover:bg-red-50 hover:text-red-600 dark:hover:text-red-400 dark:text-slate-400 dark:hover:bg-red-950/50"
                         >
                           <FiUserX className="h-4 w-4" />
                         </button>
