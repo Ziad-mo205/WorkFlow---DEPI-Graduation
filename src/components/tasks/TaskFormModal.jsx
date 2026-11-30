@@ -1,17 +1,11 @@
 import { FormModal } from "../ui/Modal";
-import { SelectField, TextField } from "../ui/fields";
+import { DateField, SelectField, TextField } from "../ui/fields";
 import useForm from "../../hooks/useForm";
-import { required } from "../../utils/validation";
+import { todayISO } from "../../utils/dateText";
+import { minLength, notPast, required } from "../../utils/validation";
 import { priorities, statuses } from "../../data/tasks";
 
 const statusNames = statuses.map((s) => s.name);
-
-const fullSchema = {
-  title: [required("Enter a task title.")],
-  project: [required("Enter the project name.")],
-  assignee: [required("Choose who is responsible for this task.")],
-  dueDate: [required("Pick a due date.")],
-};
 
 function TaskFormModal({
   task,
@@ -22,7 +16,18 @@ function TaskFormModal({
   onClose,
   onSave,
 }) {
-  const schema = { ...fullSchema };
+  const schema = {
+    title: [
+      required("Enter a task title."),
+      minLength(3, "Title must be at least 3 characters."),
+    ],
+    project: [required("Enter the project name.")],
+    assignee: [required("Choose who is responsible for this task.")],
+    dueDate: [
+      required("Pick a due date."),
+      notPast("Due date can’t be in the past.", task?.dueDate),
+    ],
+  };
   if (hideProject) delete schema.project;
 
   const form = useForm({
@@ -98,10 +103,11 @@ function TaskFormModal({
           {...form.field("status")}
         />
       </div>
-      <TextField
+      <DateField
         label="Due date"
         required
-        type="date"
+        openUp
+        min={todayISO()}
         {...form.field("dueDate")}
       />
     </FormModal>

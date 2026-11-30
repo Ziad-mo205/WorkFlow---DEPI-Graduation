@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 import { fieldBad, fieldBase, fieldOk } from "../../styles/ui";
+import DatePicker from "../DatePicker";
 
 const state = (error) => (error ? fieldBad : fieldOk);
 
@@ -248,5 +249,40 @@ export function FormError({ message }) {
     >
       {message}
     </p>
+  );
+}
+
+export function DateField({
+  label,
+  error,
+  hint,
+  required,
+  className,
+  openUp = false,
+  name,
+  value,
+  onChange,
+  min,
+}) {
+  const id = useId();
+  return (
+    <Shell
+      id={id}
+      label={label}
+      required={required}
+      error={error}
+      hint={hint}
+      className={className}
+    >
+      <DatePicker
+        id={id}
+        name={name}
+        value={value}
+        onChange={onChange}
+        min={min}
+        hasError={Boolean(error)}
+        openUp={openUp}
+      />
+    </Shell>
   );
 }

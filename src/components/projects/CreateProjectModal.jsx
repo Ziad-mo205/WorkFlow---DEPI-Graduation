@@ -1,11 +1,16 @@
 import { useState } from "react";
 import { FiX } from "react-icons/fi";
 import { FormModal } from "../ui/Modal";
-import { SelectField, TextAreaField, TextField } from "../ui/fields";
+import { DateField, SelectField, TextAreaField, TextField } from "../ui/fields";
 import useForm from "../../hooks/useForm";
-import { formatShortDate } from "../../utils/dateText";
-import { notBefore, required } from "../../utils/validation";
+import { formatShortDate, todayISO } from "../../utils/dateText";
 import { createId } from "../../utils/id";
+import {
+  minLength,
+  notBefore,
+  notPast,
+  required,
+} from "../../utils/validation";
 
 const teamMembers = [
   { name: "Sara Mostafa", initials: "SM", color: "bg-indigo-500" },
@@ -16,12 +21,19 @@ const teamMembers = [
   { name: "Khaled Hany", initials: "KH", color: "bg-indigo-600" },
 ];
 
+const notPastWithoutStart = (v, values) =>
+  values.startDate ? "" : notPast("Due date can’t be in the past.")(v);
+
 const schema = {
-  name: [required("Give your project a name.")],
+  name: [
+    required("Give your project a name."),
+    minLength(3, "Project name must be at least 3 characters."),
+  ],
   manager: [required("Choose a project manager.")],
   dueDate: [
     required("Pick a due date."),
     notBefore("startDate", "Due date can’t be before the start date."),
+    notPastWithoutStart,
   ],
 };
 
@@ -92,15 +104,11 @@ function CreateProjectModal({ onClose, onSave }) {
           options={teamMembers.map((m) => m.name)}
           {...form.field("manager")}
         />
-        <TextField
-          label="Start date"
-          type="date"
-          {...form.field("startDate")}
-        />
-        <TextField
+        <DateField label="Start date" {...form.field("startDate")} />
+        <DateField
           label="Due date"
           required
-          type="date"
+          min={form.values.startDate || todayISO()}
           {...form.field("dueDate")}
         />
         <SelectField

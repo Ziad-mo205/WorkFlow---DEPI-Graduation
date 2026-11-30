@@ -1,13 +1,8 @@
 import { FormModal } from "../ui/Modal";
-import { SelectField, TextAreaField, TextField } from "../ui/fields";
+import { DateField, SelectField, TextAreaField, TextField } from "../ui/fields";
 import useForm from "../../hooks/useForm";
-import { required } from "../../utils/validation";
-
-const schema = {
-  name: [required("Give your project a name.")],
-  manager: [required("Enter the project manager.")],
-  dueDate: [required("Pick a due date.")],
-};
+import { todayISO } from "../../utils/dateText";
+import { minLength, notPast, required } from "../../utils/validation";
 
 const EditProjectModal = ({ project, onClose, onSave }) => {
   const form = useForm({
@@ -18,7 +13,17 @@ const EditProjectModal = ({ project, onClose, onSave }) => {
       manager: project.manager ?? "",
       dueDate: project.dueDate ?? "",
     },
-    schema,
+    schema: {
+      name: [
+        required("Give your project a name."),
+        minLength(3, "Project name must be at least 3 characters."),
+      ],
+      manager: [required("Enter the project manager.")],
+      dueDate: [
+        required("Pick a due date."),
+        notPast("Due date can’t be in the past.", project.dueDate),
+      ],
+    },
   });
 
   const submit = form.handleSubmit((values) => {
@@ -46,10 +51,11 @@ const EditProjectModal = ({ project, onClose, onSave }) => {
         {...form.field("status")}
       />
       <TextField label="Manager" required {...form.field("manager")} />
-      <TextField
+      <DateField
         label="Due date"
         required
-        type="date"
+        openUp
+        min={todayISO()}
         {...form.field("dueDate")}
       />
     </FormModal>

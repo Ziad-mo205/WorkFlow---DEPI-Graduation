@@ -1,3 +1,5 @@
+import { todayISO } from "./dateText";
+
 const isBlank = (v) =>
   v == null || v === false || (typeof v === "string" && v.trim() === "");
 
@@ -55,3 +57,8 @@ export function validate(values, schema) {
   }
   return errors;
 }
+
+export const notPast =
+  (message = "The date can’t be in the past.", unchanged) =>
+  (v) =>
+    isBlank(v) || v >= todayISO() || v === unchanged ? "" : message;
