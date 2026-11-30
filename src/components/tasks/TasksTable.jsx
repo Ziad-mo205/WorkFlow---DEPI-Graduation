@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { FiEye, FiEdit2, FiTrash2 } from "react-icons/fi";
 import Avatar from "./Avatar";
 import confirmDeleteTask from "../../utils/confirmDeleteTask";
+import useRoleBase from "../../hooks/useRoleBase";
 import { focusRing } from "../../styles/ui";
 import { formatDate, isOverdue, priorityStyles } from "../../data/tasks";
 
@@ -18,7 +19,9 @@ const iconBase = `flex h-9 w-9 items-center justify-center rounded-lg border tra
 const iconButton = `${iconBase} border-gray-200 text-gray-500 hover:bg-gray-100 hover:text-gray-900 active:bg-gray-200`;
 const iconDanger = `${iconBase} border-red-200 bg-red-50 text-red-600 hover:bg-red-100 active:bg-red-200 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20 dark:active:bg-red-500/30`;
 
-const TaskActions = ({ task, onEdit, onDelete }) => {
+const TaskActions = ({ task, canManage, onEdit, onDelete }) => {
+  const base = useRoleBase();
+
   const handleDelete = async () => {
     if (await confirmDeleteTask(task)) onDelete(task.id);
   };
@@ -26,33 +29,40 @@ const TaskActions = ({ task, onEdit, onDelete }) => {
   return (
     <div className="flex gap-2">
       <Link
-        to={`/tasks/${task.code}`}
+        to={`${base}/tasks/${task.code}`}
         aria-label={`View ${task.title}`}
         className={iconButton}
       >
         <FiEye />
       </Link>
-      <button
-        type="button"
-        onClick={() => onEdit(task)}
-        aria-label={`Edit ${task.title}`}
-        className={iconButton}
-      >
-        <FiEdit2 />
-      </button>
-      <button
-        type="button"
-        onClick={handleDelete}
-        aria-label={`Delete ${task.title}`}
-        className={iconDanger}
-      >
-        <FiTrash2 />
-      </button>
+      {canManage && (
+        <>
+          <button
+            type="button"
+            onClick={() => onEdit(task)}
+            aria-label={`Edit ${task.title}`}
+            className={iconButton}
+          >
+            <FiEdit2 />
+          </button>
+          <button
+            type="button"
+            onClick={handleDelete}
+            aria-label={`Delete ${task.title}`}
+            className={iconDanger}
+          >
+            <FiTrash2 />
+          </button>
+        </>
+      )}
     </div>
   );
 };
 
-const TasksTable = ({ tasks, onEdit, onDelete }) => {
+const overdueText = (task, normal) =>
+  isOverdue(task) ? "font-medium text-red-600 dark:text-red-400" : normal;
+
+const TasksTable = ({ tasks, canManage = true, onEdit, onDelete }) => {
   return (
     <>
       <div className="hidden overflow-x-auto rounded-2xl border border-gray-200 bg-base-100 shadow-sm md:block">
@@ -81,11 +91,9 @@ const TasksTable = ({ tasks, onEdit, onDelete }) => {
                     {task.title}
                   </span>
                 </td>
-
                 <td className="whitespace-nowrap px-5 py-4 text-gray-900">
                   {task.project}
                 </td>
-
                 <td className="px-5 py-4">
                   <div className="flex items-center gap-2 whitespace-nowrap">
                     <Avatar name={task.assignee} />
@@ -94,7 +102,6 @@ const TasksTable = ({ tasks, onEdit, onDelete }) => {
                     </span>
                   </div>
                 </td>
-
                 <td className="px-5 py-4">
                   <span
                     className={`rounded-full px-3 py-1 text-xs font-semibold ${priorityStyles[task.priority]}`}
@@ -102,17 +109,11 @@ const TasksTable = ({ tasks, onEdit, onDelete }) => {
                     {task.priority}
                   </span>
                 </td>
-
                 <td
-                  className={`whitespace-nowrap px-5 py-4 ${
-                    isOverdue(task)
-                      ? "font-medium text-red-600 dark:text-red-400"
-                      : "text-gray-700"
-                  }`}
+                  className={`whitespace-nowrap px-5 py-4 ${overdueText(task, "text-gray-700")}`}
                 >
                   {formatDate(task.dueDate)}
                 </td>
-
                 <td className="px-5 py-4">
                   <span
                     className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${statusStyles[task.status]}`}
@@ -120,10 +121,10 @@ const TasksTable = ({ tasks, onEdit, onDelete }) => {
                     {task.status}
                   </span>
                 </td>
-
                 <td className="px-5 py-4">
                   <TaskActions
                     task={task}
+                    canManage={canManage}
                     onEdit={onEdit}
                     onDelete={onDelete}
                   />
@@ -173,17 +174,17 @@ const TasksTable = ({ tasks, onEdit, onDelete }) => {
                   {task.priority}
                 </span>
                 <span
-                  className={`text-sm ${
-                    isOverdue(task)
-                      ? "font-medium text-red-600 dark:text-red-400"
-                      : "text-gray-600"
-                  }`}
+                  className={`text-sm ${overdueText(task, "text-gray-600")}`}
                 >
                   {formatDate(task.dueDate)}
                 </span>
               </div>
-
-              <TaskActions task={task} onEdit={onEdit} onDelete={onDelete} />
+              <TaskActions
+                task={task}
+                canManage={canManage}
+                onEdit={onEdit}
+                onDelete={onDelete}
+              />
             </div>
           </article>
         ))}

@@ -6,28 +6,29 @@ import logo from "../assets/Logo.jpeg";
 import NotificationsPanel from "./NotificationsPanel";
 import ThemeToggle from "./ThemeToggle";
 import { initialNotifications } from "../data/notifications";
+import useRoleBase from "../hooks/useRoleBase";
 import { focusRing } from "../styles/ui";
 
 const pageTitles = [
-  { path: "/manager-dashboard", title: "Dashboard" },
-  { path: "/admin-dashboard", title: "Dashboard" },
-  { path: "/employee-dashboard", title: "Dashboard" },
-  { path: "/projects", title: "Projects List" },
-  { path: "/projects/:projectId", title: "Project Details" },
-  { path: "/tasks", title: "Tasks List" },
-  { path: "/tasks/:taskId", title: "Task Details" },
-  { path: "/kanban", title: "Kanban Board" },
-  { path: "/employees", title: "Employees Management" },
-  { path: "/leave-requests", title: "Leave Requests" },
-  { path: "/announcements", title: "Announcements" },
-  { path: "/profile", title: "Profile" },
-  { path: "/settings", title: "Settings" },
+  { path: "/:role/dashboard", title: "Dashboard" },
+  { path: "/:role/projects", title: "Projects List" },
+  { path: "/:role/projects/:projectId", title: "Project Details" },
+  { path: "/:role/tasks", title: "Tasks List" },
+  { path: "/:role/tasks/:taskId", title: "Task Details" },
+  { path: "/:role/kanban", title: "Kanban Board" },
+  { path: "/:role/employees", title: "Employees Management" },
+  { path: "/:role/leave-requests", title: "Leave Requests" },
+  { path: "/:role/announcements", title: "Announcements" },
+  { path: "/:role/settings/profile", title: "Profile" },
+  { path: "/:role/settings/notifications", title: "Notifications" },
+  { path: "/:role/settings/security", title: "Security" },
 ];
 
 const navIconBtn = `-m-1.5 flex cursor-pointer items-center justify-center rounded-full p-1.5 transition-colors hover:bg-gray-100 active:bg-gray-200 ${focusRing}`;
 
 function Navbar({ onMenuClick }) {
   const { pathname } = useLocation();
+  const base = useRoleBase();
   const currentPage = pageTitles.find(({ path }) => matchPath(path, pathname));
 
   const [notifications, setNotifications] = useState(initialNotifications);
@@ -108,7 +109,7 @@ function Navbar({ onMenuClick }) {
         </button>
 
         <Link
-          to="/profile"
+          to={`${base}/settings/profile`}
           aria-label="Profile"
           className={`${navIconBtn} text-3xl text-gray-500 hover:text-gray-900`}
         >

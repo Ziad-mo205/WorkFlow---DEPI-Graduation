@@ -1,6 +1,8 @@
 import { FiTrash2 } from "react-icons/fi";
 import Swal from "sweetalert2";
 import { useNavigate } from "react-router-dom";
+import useRoleBase from "../../hooks/useRoleBase";
+import { getInitials } from "../../utils/initials";
 
 const statusStyles = {
   Active: "bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300",
@@ -19,14 +21,6 @@ const avatarColors = [
   "bg-violet-500",
 ];
 
-const getInitials = (name) =>
-  name
-    .split(" ")
-    .map((word) => word[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-
 const Avatar = ({ name }) => {
   const hash = [...name].reduce((sum, char) => sum + char.charCodeAt(0), 0);
   const color = avatarColors[hash % avatarColors.length];
@@ -43,12 +37,37 @@ const Avatar = ({ name }) => {
 const ProjectCard = ({ project, onDelete }) => {
   const { id, name, description, status, manager, progress, dueDate, members } =
     project;
-
   const navigate = useNavigate();
+  const base = useRoleBase();
+
+  const handleDelete = (e) => {
+    e.stopPropagation();
+    Swal.fire({
+      title: `Delete "${name}"?`,
+      text: "This project will be removed and you won't be able to undo it.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#dc2626",
+      cancelButtonColor: "#64748b",
+      confirmButtonText: "Yes, delete it",
+      cancelButtonText: "Cancel",
+      reverseButtons: true,
+    }).then((result) => {
+      if (result.isConfirmed) {
+        onDelete(id);
+        Swal.fire({
+          title: "Deleted!",
+          icon: "success",
+          timer: 1200,
+          showConfirmButton: false,
+        });
+      }
+    });
+  };
 
   return (
     <article
-      onClick={() => navigate(`/projects/${id}`)}
+      onClick={() => navigate(`${base}/projects/${id}`)}
       className="flex h-full min-w-0 cursor-pointer flex-col rounded-2xl border border-gray-200 bg-base-100 p-5 shadow-sm transition hover:shadow-md sm:p-6"
     >
       <div className="flex min-w-0 items-start justify-between gap-3">
@@ -57,42 +76,23 @@ const ProjectCard = ({ project, onDelete }) => {
         </h3>
         <div className="flex shrink-0 items-center gap-1.5">
           <span
-            className={`rounded-full px-2.5 py-1 text-center text-xs font-semibold sm:px-3 ${statusStyles[status] ?? "bg-gray-100 text-gray-700"}`}
+            className={`rounded-full px-2.5 py-1 text-center text-xs font-semibold sm:px-3 ${
+              statusStyles[status] ?? "bg-gray-100 text-gray-700"
+            }`}
           >
             {status}
           </span>
 
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              Swal.fire({
-                title: `Delete "${name}"?`,
-                text: "This project will be removed and you won't be able to undo it.",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonColor: "#dc2626",
-                cancelButtonColor: "#64748b",
-                confirmButtonText: "Yes, delete it",
-                cancelButtonText: "Cancel",
-                reverseButtons: true,
-              }).then((result) => {
-                if (result.isConfirmed) {
-                  onDelete(id);
-                  Swal.fire({
-                    title: "Deleted!",
-                    icon: "success",
-                    timer: 1200,
-                    showConfirmButton: false,
-                  });
-                }
-              });
-            }}
-            className="shrink-0 rounded-full p-2 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600 active:bg-red-100 dark:hover:bg-red-500/15 dark:hover:text-red-400"
-            aria-label={`Delete ${name}`}
-          >
-            <FiTrash2 />
-          </button>
+          {onDelete && (
+            <button
+              type="button"
+              onClick={handleDelete}
+              className="shrink-0 rounded-full p-2 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600 active:bg-red-100 dark:hover:bg-red-500/15 dark:hover:text-red-400"
+              aria-label={`Delete ${name}`}
+            >
+              <FiTrash2 />
+            </button>
+          )}
         </div>
       </div>
 

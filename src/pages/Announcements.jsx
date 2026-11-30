@@ -1,68 +1,71 @@
-import { useState } from 'react';
-import { FiPlus } from 'react-icons/fi';
-import AnnouncementCard from '../components/announcements/AnnouncementCard';
-import AnnouncementDetails from '../components/announcements/AnnouncementDetails';
-import CreateAnnouncementModal from '../components/announcements/CreateAnnouncementModal';
+import { useState } from "react";
+import { FiPlus } from "react-icons/fi";
+import AnnouncementCard from "../components/announcements/AnnouncementCard";
+import AnnouncementDetails from "../components/announcements/AnnouncementDetails";
+import CreateAnnouncementModal from "../components/announcements/CreateAnnouncementModal";
 
 const INITIAL_ANNOUNCEMENTS = [
   {
     id: 1,
-    title: 'Office closed for National Day',
-    category: 'HR',
-    author: 'Nour Hassan',
-    avatar: { initials: 'NH', bgColor: 'bg-indigo-600' },
-    date: 'Nov 8',
-    fullDate: 'Nov 8, 2026',
+    title: "Office closed for National Day",
+    category: "HR",
+    author: "Nour Hassan",
+    avatar: { initials: "NH", bgColor: "bg-indigo-600" },
+    date: "Nov 8",
+    fullDate: "Nov 8, 2026",
     isImportant: true,
     excerpt:
-      'The office will be closed on Dec 6 and reopen the following day. Remote work is optional.',
+      "The office will be closed on Dec 6 and reopen the following day. Remote work is optional.",
     content:
-      'Dear team, the office will be closed on Sunday, Dec 6 for National Day and reopen on Monday.\nPlease make sure deadlines falling on that date are reassigned.',
+      "Dear team, the office will be closed on Sunday, Dec 6 for National Day and reopen on Monday.\nPlease make sure deadlines falling on that date are reassigned.",
   },
   {
     id: 2,
-    title: 'Q4 planning kickoff meeting',
-    category: 'Management',
-    author: 'Omar Khaled',
-    avatar: { initials: 'AY', bgColor: 'bg-emerald-500' },
-    date: 'Nov 6',
-    fullDate: 'Nov 6, 2026',
+    title: "Q4 planning kickoff meeting",
+    category: "Management",
+    author: "Omar Khaled",
+    avatar: { initials: "AY", bgColor: "bg-emerald-500" },
+    date: "Nov 6",
+    fullDate: "Nov 6, 2026",
     isImportant: false,
     excerpt:
-      'Join us Sunday at 10:00 to review quarterly goals and project priorities.',
+      "Join us Sunday at 10:00 to review quarterly goals and project priorities.",
     content:
-      'Join us Sunday at 10:00 in the main meeting room (or via Google Meet) to review quarterly goals, sprint velocity, and upcoming project priorities for Q4.',
+      "Join us Sunday at 10:00 in the main meeting room (or via Google Meet) to review quarterly goals, sprint velocity, and upcoming project priorities for Q4.",
   },
   {
     id: 3,
-    title: 'New leave request process',
-    category: 'HR',
-    author: 'Nour Hassan',
-    avatar: { initials: 'MA', bgColor: 'bg-pink-500' },
-    date: 'Oct 20',
-    fullDate: 'Oct 20, 2026',
+    title: "New leave request process",
+    category: "HR",
+    author: "Nour Hassan",
+    avatar: { initials: "MA", bgColor: "bg-pink-500" },
+    date: "Oct 20",
+    fullDate: "Oct 20, 2026",
     isImportant: false,
     excerpt:
-      'Leave requests are now submitted directly through WorkFlow and approved by your manager.',
+      "Leave requests are now submitted directly through WorkFlow and approved by your manager.",
     content:
-      'Leave requests are now submitted directly through WorkFlow and approved by your manager. You can track your annual, sick, and emergency balances from the My Leave Requests tab.',
+      "Leave requests are now submitted directly through WorkFlow and approved by your manager. You can track your annual, sick, and emergency balances from the My Leave Requests tab.",
   },
 ];
 
 const Announcements = ({
   currentUser = {
-    name: 'Nour Hassan',
-    role: 'Admin',
-    avatar: { initials: 'NH', bgColor: 'bg-indigo-600' },
+    name: "Nour Hassan",
+    role: "Admin",
+    avatar: { initials: "NH", bgColor: "bg-indigo-600" },
   },
 }) => {
   const [announcements, setAnnouncements] = useState(INITIAL_ANNOUNCEMENTS);
-  const [selectedId, setSelectedId] = useState(INITIAL_ANNOUNCEMENTS[0]?.id || null);
+  const [selectedId, setSelectedId] = useState(
+    INITIAL_ANNOUNCEMENTS[0]?.id || null,
+  );
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [mobileShowDetails, setMobileShowDetails] = useState(false);
 
-  const canCreate = currentUser.role === 'Admin' || currentUser.role === 'Manager';
+  const canCreate =
+    currentUser.role === "Admin" || currentUser.role === "Manager";
   const selectedAnnouncement =
     announcements.find((item) => item.id === selectedId) || null;
 
@@ -79,7 +82,7 @@ const Announcements = ({
         : [savedItem, ...prev];
 
       return [...updated].sort(
-        (a, b) => Number(b.isImportant) - Number(a.isImportant)
+        (a, b) => Number(b.isImportant) - Number(a.isImportant),
       );
     });
     setSelectedId(savedItem.id);
@@ -109,16 +112,10 @@ const Announcements = ({
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">
-      {/* Page Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Announcements
-          </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Company news and updates
-          </p>
-        </div>
+        <p className="text-sm text-slate-500 dark:text-slate-400">
+          Company news and updates
+        </p>
 
         {canCreate && (
           <button
@@ -132,12 +129,10 @@ const Announcements = ({
         )}
       </div>
 
-      {/* Master-Detail Split Layout */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Left List */}
         <div
           className={`space-y-3 lg:col-span-5 ${
-            mobileShowDetails ? 'hidden lg:block' : 'block'
+            mobileShowDetails ? "hidden lg:block" : "block"
           }`}
         >
           {announcements.map((item) => (
@@ -150,10 +145,9 @@ const Announcements = ({
           ))}
         </div>
 
-        {/* Right Detail Panel */}
         <div
           className={`lg:col-span-7 ${
-            mobileShowDetails ? 'block' : 'hidden lg:block'
+            mobileShowDetails ? "block" : "hidden lg:block"
           }`}
         >
           <AnnouncementDetails
@@ -166,7 +160,6 @@ const Announcements = ({
         </div>
       </div>
 
-      {/* Create / Edit Modal */}
       <CreateAnnouncementModal
         key={editingItem ? `edit-${editingItem.id}` : `create-${isModalOpen}`}
         isOpen={isModalOpen}

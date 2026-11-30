@@ -3,9 +3,14 @@ import TasksToolbar from "../components/tasks/TasksToolbar";
 import TasksTable from "../components/tasks/TasksTable";
 import CreateTaskModal from "../components/tasks/CreateTaskModal";
 import EditTaskModal from "../components/tasks/EditTaskModal";
+import { useAuth } from "../context/AuthContext";
 import { useTasks } from "../context/TasksContext";
 
+const emptyBox =
+  "rounded-xl border border-dashed border-gray-300 bg-base-100 py-20 text-center";
+
 const TasksList = () => {
+  const { user } = useAuth();
   const { tasks, addTask, editTask, deleteTask } = useTasks();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
@@ -14,7 +19,11 @@ const TasksList = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
 
-  const assignees = [...new Set(tasks.map((task) => task.assignee))];
+  const canManage = user.role !== "Employee";
+  const scoped = canManage
+    ? tasks
+    : tasks.filter((task) => task.assignee === user.name);
+  const assignees = [...new Set(scoped.map((task) => task.assignee))];
 
   const handleClearFilters = () => {
     setStatus("");
@@ -22,26 +31,16 @@ const TasksList = () => {
     setAssignee("");
   };
 
-  const handleEditTask = (taskId, updatedFields) => {
-    if (taskId == null) return;
-
-    editTask(taskId, updatedFields);
-  };
-
-  const filteredTasks = tasks.filter((task) => {
-    const query = search.toLowerCase();
-
-    const matchesSearch =
-      task.title.toLowerCase().includes(query) ||
-      task.code.toLowerCase().includes(query) ||
-      task.project.toLowerCase().includes(query);
-
-    const matchesStatus = !status || task.status === status;
-    const matchesPriority = !priority || task.priority === priority;
-    const matchesAssignee = !assignee || task.assignee === assignee;
-
-    return matchesSearch && matchesStatus && matchesPriority && matchesAssignee;
-  });
+  const query = search.toLowerCase();
+  const filteredTasks = scoped.filter(
+    (task) =>
+      (task.title.toLowerCase().includes(query) ||
+        task.code.toLowerCase().includes(query) ||
+        task.project.toLowerCase().includes(query)) &&
+      (!status || task.status === status) &&
+      (!priority || task.priority === priority) &&
+      (!assignee || task.assignee === assignee),
+  );
 
   return (
     <div>
@@ -57,20 +56,23 @@ const TasksList = () => {
         assignees={assignees}
         onClearFilters={handleClearFilters}
         onCreateClick={() => setIsModalOpen(true)}
+        canManage={canManage}
       />
 
       <div className="mt-6">
-        {tasks.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-gray-300 bg-base-100 py-20 text-center">
+        {scoped.length === 0 ? (
+          <div className={emptyBox}>
             <h3 className="text-lg font-semibold text-gray-800">
               No tasks yet
             </h3>
             <p className="mt-2 text-gray-500">
-              Click "Create Task" to add your first task.
+              {canManage
+                ? 'Click "Create Task" to add your first task.'
+                : "No tasks are assigned to you yet."}
             </p>
           </div>
         ) : filteredTasks.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-gray-300 bg-base-100 py-20 text-center">
+          <div className={emptyBox}>
             <h3 className="text-lg font-semibold text-gray-800">
               No matching tasks
             </h3>
@@ -81,6 +83,7 @@ const TasksList = () => {
         ) : (
           <TasksTable
             tasks={filteredTasks}
+            canManage={canManage}
             onEdit={setEditingTask}
             onDelete={deleteTask}
           />
@@ -98,7 +101,7 @@ const TasksList = () => {
         <EditTaskModal
           task={editingTask}
           onClose={() => setEditingTask(null)}
-          onSave={handleEditTask}
+          onSave={editTask}
         />
       )}
     </div>

@@ -29,7 +29,7 @@ const EmployeeOverview = () => {
         </div>
       )}
 
-      <Link to="/leave-requests" className={`${btnPrimary} px-4 py-2`}>
+      <Link to="/employee/leave-requests" className={`${btnPrimary} px-4 py-2`}>
         <FiPlus size={16} strokeWidth={3} />
         Request Leave
       </Link>

@@ -204,16 +204,11 @@ const EmployeesMangement = ({
       <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">
         {/* Header */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-              Employees
-            </h1>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              {isAdmin
-                ? "Manage team members, roles, and account status"
-                : "View company employee directory"}
-            </p>
-          </div>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            {isAdmin
+              ? "Manage team members, roles, and account status"
+              : "View company employee directory"}
+          </p>
 
           {isAdmin && (
             <button

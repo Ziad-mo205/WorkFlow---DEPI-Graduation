@@ -5,13 +5,14 @@ import CreateTaskModal from "../components/tasks/CreateTaskModal";
 import EditTaskModal from "../components/tasks/EditTaskModal";
 import confirmDeleteTask from "../utils/confirmDeleteTask";
 import { useTasks } from "../context/TasksContext";
-import { currentUser } from "../data/currentUser";
+import { useAuth } from "../context/AuthContext";
 import { statuses } from "../data/tasks";
 
 const emptyBox =
   "rounded-xl border border-dashed border-gray-300 bg-base-100 py-20 text-center";
 
 function KanbanBoard() {
+  const { user: currentUser } = useAuth();
   const { tasks, addTask, editTask, deleteTask } = useTasks();
 
   const canManage =
@@ -28,7 +29,7 @@ function KanbanBoard() {
     ? tasks
     : tasks.filter((task) => task.assignee === currentUser.name);
 
-  const assignees = [...new Set(tasks.map((task) => task.assignee))];
+  const assignees = [...new Set(myTasks.map((task) => task.assignee))];
 
   const handleClearFilters = () => {
     setStatus("");

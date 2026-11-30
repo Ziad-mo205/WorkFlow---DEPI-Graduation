@@ -184,18 +184,12 @@ const LeaveRequests = ({
   return (
     <div className="text-slate-900 dark:text-slate-100">
       <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">
-        {/* Page Header */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-              {isReviewer ? "Leave Requests" : "My Leave Requests"}
-            </h1>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              {isReviewer
-                ? "Review and manage team leave requests"
-                : "Your balance and request history"}
-            </p>
-          </div>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            {isReviewer
+              ? "Review and manage team leave requests"
+              : "Your balance and request history"}
+          </p>
 
           <button
             type="button"

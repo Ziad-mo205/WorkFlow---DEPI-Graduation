@@ -6,6 +6,7 @@ import ProjectTasksTable from "../components/projectDetails/ProjectTasksTable";
 import TeamMembersList from "../components/projectDetails/TeamMembersList";
 import AddTaskModal from "../components/projectDetails/AddTaskModal";
 import EditProjectModal from "../components/projectDetails/EditProjectModal";
+import useRoleBase from "../hooks/useRoleBase";
 
 const testProject = {
   name: "Docan Shop",
@@ -32,6 +33,7 @@ const testMembers = [
 ];
 
 const ProjectDetails = () => {
+  const base = useRoleBase();
   const [project, setProject] = useState(testProject);
   const [activeTab, setActiveTab] = useState("Overview");
   const [tasks, setTasks] = useState(testTasks);
@@ -64,7 +66,10 @@ const ProjectDetails = () => {
   return (
     <div>
       <nav className="mb-4 flex flex-wrap items-center gap-2 text-sm text-gray-500">
-        <Link to="/projects" className="hover:text-brand-fg">
+        <Link
+          to={`${base}/projects`}
+          className="transition-colors hover:text-brand-fg"
+        >
           Projects
         </Link>
         <span>/</span>

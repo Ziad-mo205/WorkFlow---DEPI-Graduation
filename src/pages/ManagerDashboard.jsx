@@ -158,11 +158,11 @@ const roleStyles = {
 
 const cardClass = "rounded-xl border border-gray-200 bg-base-100 shadow-sm";
 
-const linkClass = `text-sm font-semibold text-brand-fg-fg transition-colors hover:text-brand-fg-fg-hover hover:underline active:text-brand-fg-fg-hover ${focusRing}`;
+const linkClass = `text-sm font-semibold text-brand-fg transition-colors hover:text-brand-fg-hover hover:underline active:text-brand-fg-hover ${focusRing}`;
 
 const iconBtn = `flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md border transition-colors ${focusRing}`;
 const iconView = `${iconBtn} border-gray-200 bg-base-100 text-gray-700 hover:border-gray-300 hover:bg-gray-100 active:bg-gray-200`;
-const iconEdit = `${iconBtn} border-brand-border bg-base-100 text-brand-fg-fg hover:border-brand hover:bg-brand-soft active:bg-brand-soft-hover`;
+const iconEdit = `${iconBtn} border-brand-border bg-base-100 text-brand-fg hover:border-brand hover:bg-brand-soft active:bg-brand-soft-hover`;
 const iconDelete = `${iconBtn} border-red-200 bg-red-50 text-red-500 hover:border-red-300 hover:bg-red-100 active:bg-red-200 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400 dark:hover:border-red-400/50 dark:hover:bg-red-500/20 dark:active:bg-red-500/30`;
 
 function Avatar({ person }) {
@@ -199,7 +199,7 @@ function TaskActions({ task }) {
   return (
     <div className="flex shrink-0 items-center gap-1.5">
       <Link
-        to={`/tasks/${task.id}`}
+        to={`/manager/tasks/${task.id}`}
         aria-label={`View ${task.title}`}
         className={iconView}
       >
@@ -287,7 +287,7 @@ function ManagerDashboard() {
               </button>
             </div>
             <div className="flex items-center gap-4">
-              <Link to="/tasks" className={linkClass}>
+              <Link to="/manager/tasks" className={linkClass}>
                 View all →
               </Link>
               <button type="button" className={`${btnPrimary} px-4 py-2.5`}>
@@ -391,11 +391,11 @@ function ManagerDashboard() {
               <h2 className="mr-1 text-lg font-bold text-gray-900">
                 Employees
               </h2>
-              <span className="rounded-full border border-brand-border bg-brand-soft px-3 py-1 text-sm font-medium text-brand-fg-fg">
+              <span className="rounded-full border border-brand-border bg-brand-soft px-3 py-1 text-sm font-medium text-brand-fg">
                 42 total
               </span>
             </div>
-            <Link to="/employees" className={`shrink-0 ${linkClass}`}>
+            <Link to="/manager/employees" className={`shrink-0 ${linkClass}`}>
               View all →
             </Link>
           </div>
@@ -438,7 +438,7 @@ function ManagerDashboard() {
                   </span>
                 </span>
                 <Link
-                  to="/employees"
+                  to="/manager/employees"
                   aria-label={`View ${name}`}
                   className={iconView}
                 >

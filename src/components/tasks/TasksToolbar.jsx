@@ -1,5 +1,6 @@
 import { NavLink } from "react-router-dom";
 import { FiPlus, FiSearch } from "react-icons/fi";
+import useRoleBase from "../../hooks/useRoleBase";
 import {
   btnPrimary,
   focusRing,
@@ -11,11 +12,6 @@ import { priorities, statuses } from "../../data/tasks";
 
 const statusNames = statuses.map((s) => s.name);
 
-const views = [
-  { to: "/tasks", label: "List" },
-  { to: "/kanban", label: "Board" },
-];
-
 const FilterSelect = ({ label, value, onChange, options }) => {
   const active = value !== "";
 
@@ -25,7 +21,7 @@ const FilterSelect = ({ label, value, onChange, options }) => {
         value={value}
         onChange={(e) => onChange(e.target.value)}
         aria-label={label}
-        className={`${pillBase} h-9 appearance-none pr-8 ${active ? pillActive : pillIdle}`}
+        className={`${pillBase} block h-9 appearance-none pr-8 ${active ? pillActive : pillIdle}`}
       >
         <option value="">{label}</option>
         {options.map((option) => (
@@ -36,8 +32,8 @@ const FilterSelect = ({ label, value, onChange, options }) => {
       </select>
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute right-3 top-1/2 -trangray-y-1/2 text-xs ${
-          active ? "text-brand-fg-fg" : "text-gray-600"
+        className={`pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs ${
+          active ? "text-brand-fg" : "text-gray-600"
         }`}
       >
         ▾
@@ -60,7 +56,12 @@ const TasksToolbar = ({
   onCreateClick,
   canManage = true,
 }) => {
+  const base = useRoleBase();
   const noFilters = !status && !priority && !assignee;
+  const views = [
+    { to: `${base}/tasks`, label: "List" },
+    { to: `${base}/kanban`, label: "Board" },
+  ];
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -68,7 +69,7 @@ const TasksToolbar = ({
         <FiSearch
           size={16}
           aria-hidden="true"
-          className="pointer-events-none absolute left-3 top-1/2 -trangray-y-1/2 text-gray-500"
+          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-500"
         />
         <input
           type="text"
@@ -76,7 +77,7 @@ const TasksToolbar = ({
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder="Search tasks…"
-          className="h-9 w-full rounded-lg border border-gray-300 bg-base-100 pl-9 pr-3 text-sm text-gray-900 transition-colors placeholder:text-gray-500 hover:border-gray-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-border"
+          className="block h-9 w-full rounded-lg border border-gray-300 bg-base-100 pl-9 pr-3 text-sm text-gray-900 transition-colors placeholder:text-gray-500 hover:border-gray-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-border"
         />
       </div>
 
@@ -117,7 +118,7 @@ const TasksToolbar = ({
         >
           {views.map(({ to, label }) => (
             <NavLink
-              key={to}
+              key={label}
               to={to}
               end
               className={({ isActive }) =>

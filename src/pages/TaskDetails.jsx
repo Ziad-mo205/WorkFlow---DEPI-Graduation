@@ -1,9 +1,13 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { FormError, SelectField, TextField } from "../components/ui/fields";
+import { useAuth } from "../context/AuthContext";
 import { useTasks } from "../context/TasksContext";
-import { currentUser } from "../data/currentUser";
+import useForm from "../hooks/useForm";
+import useRoleBase from "../hooks/useRoleBase";
 import { priorities, priorityStyles, statuses } from "../data/tasks";
 import confirmDeleteTask from "../utils/confirmDeleteTask";
+import { required } from "../utils/validation";
 import { btnBase, btnOutline, btnPrimary } from "../styles/ui";
 
 const statusNames = statuses.map((s) => s.name);
@@ -17,158 +21,125 @@ const statusStyles = {
     "bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-300",
 };
 
-const fieldClass =
-  "block w-full min-w-0 rounded-lg border border-gray-300 bg-base-100 px-3 py-2.5 text-sm text-gray-900 transition-colors hover:border-gray-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-border disabled:cursor-not-allowed disabled:opacity-60";
-
-const labelClass = "mb-1.5 block text-sm font-semibold text-gray-700";
-
 const btnDangerOutline = `${btnBase} border border-red-300 text-red-600 hover:bg-red-50 active:bg-red-100 dark:border-red-500/40 dark:text-red-400 dark:hover:bg-red-500/15 dark:active:bg-red-500/25`;
+
+const managerSchema = {
+  assignee: [required("Choose who is responsible for this task.")],
+  dueDate: [required("Pick a due date.")],
+};
 
 function TaskDetailsForm({ task }) {
   const navigate = useNavigate();
+  const base = useRoleBase();
+  const { user } = useAuth();
   const { editTask, deleteTask } = useTasks();
-
-  const canManage =
-    currentUser.role === "Manager" || currentUser.role === "Admin";
-
-  const [form, setForm] = useState(() => ({
-    assignee: task.assignee || "",
-    dueDate: task.dueDate?.slice(0, 10) || "",
-    status: task.status || "To Do",
-    priority: task.priority || "Medium",
-    checklist: task.checklist || [],
-  }));
-
+  const canManage = user.role !== "Employee";
+  const [checklist, setChecklist] = useState(task.checklist || []);
   const comments = task.comments || [];
 
+  const form = useForm({
+    initialValues: {
+      assignee: task.assignee || "",
+      dueDate: task.dueDate?.slice(0, 10) || "",
+      status: task.status || "To Do",
+      priority: task.priority || "Medium",
+    },
+    schema: canManage ? managerSchema : {},
+  });
+
   const goBack = () =>
-    window.history.length > 1 ? navigate(-1) : navigate("/tasks");
+    window.history.length > 1 ? navigate(-1) : navigate(`${base}/tasks`);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const toggleItem = (id) => {
-    setForm((prev) => ({
-      ...prev,
-      checklist: prev.checklist.map((item) =>
+  const toggleItem = (id) =>
+    setChecklist((prev) =>
+      prev.map((item) =>
         item.id === id ? { ...item, completed: !item.completed } : item,
       ),
-    }));
-  };
+    );
 
-  const handleSave = () => {
-    editTask(task.id, form);
+  const save = form.handleSubmit((values) => {
+    editTask(task.id, {
+      ...values,
+      assignee: values.assignee.trim(),
+      checklist,
+    });
     goBack();
-  };
+  });
 
   const handleDelete = async () => {
     if (await confirmDeleteTask(task)) {
       deleteTask(task.id);
-      navigate("/tasks", { replace: true });
+      navigate(`${base}/tasks`, { replace: true });
     }
   };
+
+  const { status, priority } = form.values;
 
   return (
     <div className="mx-auto max-w-3xl">
       <nav className="mb-4 flex flex-wrap items-center gap-2 text-sm text-gray-500">
-        <Link to="/tasks" className="transition-colors hover:text-brand-fg">
+        <Link
+          to={`${base}/tasks`}
+          className="transition-colors hover:text-brand-fg"
+        >
           Tasks
         </Link>
         <span>/</span>
         <span className="font-mono text-gray-700">{task.code}</span>
       </nav>
 
-      <div className="rounded-xl border border-gray-200 bg-base-100 p-5 shadow-sm sm:p-6">
+      <form
+        noValidate
+        onSubmit={save}
+        className="rounded-xl border border-gray-200 bg-base-100 p-5 shadow-sm sm:p-6"
+      >
         <p className="font-mono text-sm text-gray-500">
           {task.code} · {task.project}
         </p>
-        <h1 className="mt-1 wrap-break-word text-xl font-bold text-gray-900">
+        <h1 className="mt-1 break-words text-xl font-bold text-gray-900">
           {task.title}
         </h1>
 
         <div className="mt-3 flex flex-wrap gap-2">
           <span
-            className={`rounded-full px-3 py-1 text-xs font-semibold ${statusStyles[form.status] ?? statusStyles["To Do"]}`}
+            className={`rounded-full px-3 py-1 text-xs font-semibold ${statusStyles[status] ?? statusStyles["To Do"]}`}
           >
-            {form.status}
+            {status}
           </span>
           <span
-            className={`rounded-full px-3 py-1 text-xs font-semibold ${priorityStyles[form.priority]}`}
+            className={`rounded-full px-3 py-1 text-xs font-semibold ${priorityStyles[priority]}`}
           >
-            {form.priority}
+            {priority}
           </span>
         </div>
 
-        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="assignee" className={labelClass}>
-              Assignee
-            </label>
-            <input
-              id="assignee"
-              name="assignee"
-              type="text"
-              value={form.assignee}
-              onChange={handleChange}
+        <div className="mt-6 space-y-4">
+          <FormError message={form.errors.form} />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <TextField
+              label="Assignee"
+              required={canManage}
               disabled={!canManage}
-              className={fieldClass}
+              {...form.field("assignee")}
             />
-          </div>
-
-          <div>
-            <label htmlFor="dueDate" className={labelClass}>
-              Due date
-            </label>
-            <input
-              id="dueDate"
-              name="dueDate"
+            <TextField
+              label="Due date"
+              required={canManage}
               type="date"
-              value={form.dueDate}
-              onChange={handleChange}
               disabled={!canManage}
-              className={fieldClass}
+              {...form.field("dueDate")}
             />
-          </div>
-
-          <div>
-            <label htmlFor="status" className={labelClass}>
-              Status
-            </label>
-            <select
-              id="status"
-              name="status"
-              value={form.status}
-              onChange={handleChange}
-              className={fieldClass}
-            >
-              {statusNames.map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="priority" className={labelClass}>
-              Priority
-            </label>
-            <select
-              id="priority"
-              name="priority"
-              value={form.priority}
-              onChange={handleChange}
+            <SelectField
+              label="Status"
+              options={statusNames}
+              {...form.field("status")}
+            />
+            <SelectField
+              label="Priority"
+              options={priorities}
               disabled={!canManage}
-              className={fieldClass}
-            >
-              {priorities.map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
+              {...form.field("priority")}
+            />
           </div>
         </div>
 
@@ -182,7 +153,7 @@ function TaskDetailsForm({ task }) {
         <section className="mt-6">
           <h2 className="mb-2 font-bold text-gray-900">Checklist</h2>
           <div className="divide-y divide-gray-100">
-            {form.checklist.map((item) => (
+            {checklist.map((item) => (
               <label
                 key={item.id}
                 className="flex cursor-pointer items-center gap-2 py-3 text-sm text-gray-700"
@@ -200,7 +171,7 @@ function TaskDetailsForm({ task }) {
                 </span>
               </label>
             ))}
-            {form.checklist.length === 0 && (
+            {checklist.length === 0 && (
               <p className="py-2 text-sm text-gray-400">No checklist items.</p>
             )}
           </div>
@@ -246,15 +217,11 @@ function TaskDetailsForm({ task }) {
           >
             Cancel
           </button>
-          <button
-            type="button"
-            onClick={handleSave}
-            className={`${btnPrimary} px-4 py-2.5`}
-          >
+          <button type="submit" className={`${btnPrimary} px-4 py-2.5`}>
             Save changes
           </button>
         </div>
-      </div>
+      </form>
     </div>
   );
 }
@@ -262,6 +229,7 @@ function TaskDetailsForm({ task }) {
 function TaskDetails() {
   const { taskId } = useParams();
   const { tasks } = useTasks();
+  const base = useRoleBase();
 
   const task = tasks.find((t) => t.code === taskId || String(t.id) === taskId);
 
@@ -273,7 +241,7 @@ function TaskDetails() {
           It may have been deleted, or the page was refreshed (tasks aren’t
           saved yet).
         </p>
-        <Link to="/tasks" className={`${btnPrimary} mt-5 px-4 py-2.5`}>
+        <Link to={`${base}/tasks`} className={`${btnPrimary} mt-5 px-4 py-2.5`}>
           Back to tasks
         </Link>
       </div>

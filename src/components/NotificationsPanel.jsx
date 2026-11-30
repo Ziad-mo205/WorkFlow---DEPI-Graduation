@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FiX } from "react-icons/fi";
+import useRoleBase from "../hooks/useRoleBase";
 import { focusRing, pillActive, pillBase, pillIdle } from "../styles/ui";
 
 function NotificationsPanel({
@@ -11,6 +12,7 @@ function NotificationsPanel({
 }) {
   const dialogRef = useRef(null);
   const navigate = useNavigate();
+  const base = useRoleBase();
   const [tab, setTab] = useState("all");
 
   useEffect(() => {
@@ -25,7 +27,7 @@ function NotificationsPanel({
   const openNotification = (notification) => {
     onMarkRead(notification.id);
     onClose();
-    if (notification.to) navigate(notification.to);
+    if (notification.to) navigate(`${base}${notification.to}`);
   };
 
   return (
@@ -79,7 +81,7 @@ function NotificationsPanel({
           type="button"
           onClick={onMarkAllRead}
           disabled={unreadCount === 0}
-          className={`rounded-md px-1.5 py-1 text-sm font-semibold text-brand-fg-fg transition-colors hover:bg-brand-soft hover:text-brand-fg-fg-hover active:bg-brand-soft-hover disabled:cursor-not-allowed disabled:text-gray-400 disabled:hover:bg-transparent ${focusRing}`}
+          className={`rounded-md px-1.5 py-1 text-sm font-semibold text-brand-fg transition-colors hover:bg-brand-soft hover:text-brand-fg-hover active:bg-brand-soft-hover disabled:cursor-not-allowed disabled:text-gray-400 disabled:hover:bg-transparent ${focusRing}`}
         >
           Mark all as read
         </button>

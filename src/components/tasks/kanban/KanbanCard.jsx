@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { FiEdit2, FiMoreHorizontal, FiTrash2 } from "react-icons/fi";
 import Avatar from "../Avatar";
 import useDismiss from "../../../hooks/useDismiss";
+import useRoleBase from "../../../hooks/useRoleBase";
 import { focusRing } from "../../../styles/ui";
 import { formatDate, isOverdue, priorityStyles } from "../../../data/tasks";
 
@@ -12,6 +13,7 @@ const menuItem =
 function KanbanCard({ task, canManage, onEdit, onDelete }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
+  const base = useRoleBase();
 
   useDismiss(menuRef, menuOpen, () => setMenuOpen(false));
 
@@ -19,8 +21,8 @@ function KanbanCard({ task, canManage, onEdit, onDelete }) {
     <li className="group relative rounded-xl border border-gray-200 bg-base-100 p-3.5 shadow-sm transition-shadow hover:border-gray-300 hover:shadow-md has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-brand">
       <div className="flex items-start justify-between gap-2">
         <Link
-          to={`/tasks/${task.code}`}
-          className="min-w-0 wrap-break-word text-[15px] font-bold leading-snug text-gray-900 outline-none transition-colors after:absolute after:inset-0 after:rounded-xl group-hover:text-brand-fg-fg"
+          to={`${base}/tasks/${task.code}`}
+          className="min-w-0 wrap-break-word text-[15px] font-bold leading-snug text-gray-900 outline-none transition-colors after:absolute after:inset-0 after:rounded-xl group-hover:text-brand-fg"
         >
           {task.title}
         </Link>
@@ -55,7 +57,7 @@ function KanbanCard({ task, canManage, onEdit, onDelete }) {
                     setMenuOpen(false);
                     onEdit(task);
                   }}
-                  className={`${menuItem} text-gray-800 hover:bg-brand-soft hover:text-brand-fg-fg active:bg-brand-soft-hover`}
+                  className={`${menuItem} text-gray-800 hover:bg-brand-soft hover:text-brand-fg active:bg-brand-soft-hover`}
                 >
                   <FiEdit2 size={15} />
                   Edit
@@ -67,7 +69,7 @@ function KanbanCard({ task, canManage, onEdit, onDelete }) {
                     setMenuOpen(false);
                     onDelete(task);
                   }}
-                  className={`${menuItem} dark:text-red-400 hover:bg-red-50 active:bg-red-100 dark:hover:bg-red-500/15 dark:active:bg-red-500/25`}
+                  className={`${menuItem} text-red-600 hover:bg-red-50 active:bg-red-100 dark:text-red-400 dark:hover:bg-red-500/15 dark:active:bg-red-500/25`}
                 >
                   <FiTrash2 size={15} />
                   Delete

@@ -9,6 +9,7 @@ const ProjectsToolbar = ({
   activeFilter,
   onFilterChange,
   onCreateClick,
+  canManage = true,
 }) => {
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -16,7 +17,7 @@ const ProjectsToolbar = ({
         <FiSearch
           size={16}
           aria-hidden="true"
-          className="pointer-events-none absolute left-3 top-1/2 -trangray-y-1/2 text-gray-500"
+          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-500"
         />
         <input
           type="text"
@@ -24,7 +25,7 @@ const ProjectsToolbar = ({
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder="Search projects…"
-          className="h-9 w-full rounded-lg border border-gray-300 bg-base-100 pl-9 pr-3 text-sm text-gray-900 transition-colors placeholder:text-gray-500 hover:border-gray-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-border"
+          className="block h-9 w-full rounded-lg border border-gray-300 bg-base-100 pl-9 pr-3 text-sm text-gray-900 transition-colors placeholder:text-gray-500 hover:border-gray-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-border"
         />
       </div>
 
@@ -34,23 +35,23 @@ const ProjectsToolbar = ({
           type="button"
           aria-pressed={activeFilter === filter}
           onClick={() => onFilterChange(filter)}
-          className={`${pillBase} h-9 ${
-            activeFilter === filter ? pillActive : pillIdle
-          }`}
+          className={`${pillBase} h-9 ${activeFilter === filter ? pillActive : pillIdle}`}
         >
           {filter}
         </button>
       ))}
 
-      <button
-        type="button"
-        aria-haspopup="dialog"
-        onClick={onCreateClick}
-        className={`${btnPrimary} ml-auto h-9 px-4`}
-      >
-        <FiPlus size={16} strokeWidth={3} />
-        Create Project
-      </button>
+      {canManage && (
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={onCreateClick}
+          className={`${btnPrimary} ml-auto h-9 px-4`}
+        >
+          <FiPlus size={16} strokeWidth={3} />
+          Create Project
+        </button>
+      )}
     </div>
   );
 };

@@ -1,24 +1,39 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
-import { FiCheck, FiEye, FiEyeOff } from "react-icons/fi";
+import { FiCheck } from "react-icons/fi";
 import logo from "../assets/Logo.jpeg";
 import ThemeToggle from "../components/ThemeToggle";
-import { iconBtnRound } from "../styles/ui";
+import {
+  CheckboxField,
+  FormError,
+  PasswordField,
+  TextField,
+} from "../components/ui/fields";
+import { useAuth } from "../context/AuthContext";
+import useForm from "../hooks/useForm";
+import { btnPrimary, iconBtnRound } from "../styles/ui";
+import { email, required } from "../utils/validation";
+
+const schema = {
+  email: [required("Enter your email."), email()],
+  password: [required("Enter your password.")],
+};
 
 function LogIn() {
-  const { login, message, setMessage } = useAuth();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
+  const { login } = useAuth();
+  const [info, setInfo] = useState("");
+  const form = useForm({
+    initialValues: { email: "", password: "", remember: false },
+    schema,
+  });
 
-  function handleSubmit(event) {
-    event.preventDefault();
-    login();
-  }
+  const submit = form.handleSubmit(({ email: address, password, remember }) => {
+    const result = login({ email: address, password }, remember);
+    if (!result.ok) form.setError("form", result.error);
+  });
 
   function handleForgotPassword() {
-    setMessage(
+    setInfo(
       "Password reset is not available yet. Please contact your administrator.",
     );
   }
@@ -106,71 +121,31 @@ function LogIn() {
           </p>
 
           <form
-            onSubmit={handleSubmit}
-            onChange={() => setMessage("")}
-            className="mt-3 lg:mt-5"
+            noValidate
+            onSubmit={submit}
+            onChange={() => setInfo("")}
+            className="mt-3 flex flex-col gap-3 lg:mt-5"
           >
-            <label
-              htmlFor="loginEmail"
-              className="mb-1 block text-sm font-semibold text-gray-700"
-            >
-              Email
-            </label>
-            <input
-              id="loginEmail"
-              name="email"
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              autoComplete="email"
+            <FormError message={form.errors.form} />
+
+            <TextField
+              label="Email"
               required
-              placeholder="sara.mostafa@nilesoft.com"
-              className="form-input"
+              type="email"
+              autoComplete="email"
+              placeholder="you@company.com"
+              {...form.field("email")}
+            />
+            <PasswordField
+              label="Password"
+              required
+              autoComplete="current-password"
+              placeholder="••••••••••"
+              {...form.field("password")}
             />
 
-            <label
-              htmlFor="loginPassword"
-              className="mb-1 mt-3 block text-sm font-semibold text-gray-700"
-            >
-              Password
-            </label>
-            <div className="relative">
-              <input
-                id="loginPassword"
-                name="password"
-                type={showPassword ? "text" : "password"}
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                autoComplete="current-password"
-                required
-                minLength={8}
-                placeholder="••••••••••"
-                className="form-input password-input"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                aria-pressed={showPassword}
-                className="password-toggle"
-              >
-                {showPassword ? (
-                  <FiEyeOff aria-hidden="true" />
-                ) : (
-                  <FiEye aria-hidden="true" />
-                )}
-              </button>
-            </div>
-
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm">
-              <label className="flex cursor-pointer items-center gap-1 text-gray-600">
-                <input
-                  type="checkbox"
-                  name="rememberMe"
-                  className="h-4 w-4 accent-indigo-600"
-                />
-                Remember me
-              </label>
+            <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+              <CheckboxField label="Remember me" {...form.field("remember")} />
               <button
                 type="button"
                 onClick={handleForgotPassword}
@@ -182,13 +157,14 @@ function LogIn() {
 
             <button
               type="submit"
-              className="mt-4 primary-button h-11 w-full lg:mt-8"
+              className={`${btnPrimary} mt-1 h-11 w-full lg:mt-5`}
             >
               Log in
             </button>
-            {message && (
-              <p role="status" className="mt-3 text-sm text-brand-fg">
-                {message}
+
+            {info && (
+              <p role="status" className="text-sm text-brand-fg">
+                {info}
               </p>
             )}
           </form>

@@ -5,32 +5,46 @@ import {
   HiOutlineCheck,
   HiOutlineCalendar,
   HiOutlineMegaphone,
+  HiOutlineUsers,
 } from "react-icons/hi2";
 import { FaUserCircle } from "react-icons/fa";
+import { FiLogOut } from "react-icons/fi";
 import logo from "../assets/Logo.jpeg";
-import { currentUser as user } from "../data/currentUser";
+import { useAuth } from "../context/AuthContext";
+import useRoleBase from "../hooks/useRoleBase";
+import { focusRing } from "../styles/ui";
+import { REQUIRE_LOGIN } from "../config/auth";
 
-const links = [
-  {
-    label: "Dashboard",
-    icon: HiOutlineHome,
-    to: {
-      Admin: "/admin-dashboard",
-      Manager: "/manager-dashboard",
-      Employee: "/employee-dashboard",
-    },
-  },
-  { label: "Projects", icon: HiOutlineFolder, to: "/projects" },
-  { label: "Tasks", icon: HiOutlineCheck, to: "/tasks" },
-  { label: "Leave Requests", icon: HiOutlineCalendar, to: "/leave-requests" },
-  { label: "Announcements", icon: HiOutlineMegaphone, to: "/announcements" },
+const reviewerLinks = [
+  { label: "Dashboard", icon: HiOutlineHome, to: "dashboard" },
+  { label: "Employees", icon: HiOutlineUsers, to: "employees" },
+  { label: "Projects", icon: HiOutlineFolder, to: "projects" },
+  { label: "Tasks", icon: HiOutlineCheck, to: "tasks" },
+  { label: "Leave Requests", icon: HiOutlineCalendar, to: "leave-requests" },
+  { label: "Announcements", icon: HiOutlineMegaphone, to: "announcements" },
 ];
 
-const getPath = (to) =>
-  typeof to === "string" ? to : (to[user.role] ?? "/manager-dashboard");
+const linksByRole = {
+  Admin: reviewerLinks,
+  Manager: reviewerLinks,
+  Employee: [
+    { label: "Dashboard", icon: HiOutlineHome, to: "dashboard" },
+    { label: "My Projects", icon: HiOutlineFolder, to: "projects" },
+    { label: "My Tasks", icon: HiOutlineCheck, to: "tasks" },
+    {
+      label: "My Leave Requests",
+      icon: HiOutlineCalendar,
+      to: "leave-requests",
+    },
+    { label: "Announcements", icon: HiOutlineMegaphone, to: "announcements" },
+  ],
+};
 
 function Sidebar({ isOpen, onClose }) {
   const { pathname } = useLocation();
+  const { user, logout } = useAuth();
+  const base = useRoleBase();
+  const links = linksByRole[user.role] ?? [];
 
   return (
     <>
@@ -54,19 +68,18 @@ function Sidebar({ isOpen, onClose }) {
           />
           <span className="text-xl font-bold">
             <span className="text-base-content">Work</span>
-            <span className="text-brand-fg-fg">Flow</span>
+            <span className="text-brand-fg">Flow</span>
           </span>
         </div>
 
         <nav className="flex flex-col gap-1 px-3 pb-4 pt-2 lg:py-4">
           {links.map(({ label, icon: Icon, to }) => {
-            const isBoardPage =
-              label === "Tasks" && pathname.startsWith("/kanban");
+            const isBoardPage = to === "tasks" && pathname.includes("/kanban");
 
             return (
               <NavLink
                 key={label}
-                to={getPath(to)}
+                to={`${base}/${to}`}
                 onClick={onClose}
                 className={({ isActive }) =>
                   `flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
@@ -86,7 +99,7 @@ function Sidebar({ isOpen, onClose }) {
         <div className="mt-auto px-3 pb-3">
           <div className="border-t border-gray-200 pt-3">
             <NavLink
-              to="/profile"
+              to={`${base}/settings/profile`}
               onClick={onClose}
               className="flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2.5 transition-colors hover:bg-gray-100"
             >
@@ -100,6 +113,20 @@ function Sidebar({ isOpen, onClose }) {
                 </p>
               </div>
             </NavLink>
+
+            {REQUIRE_LOGIN && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  logout();
+                }}
+                className={`mt-1 flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-nav-idle transition-colors hover:bg-gray-100 hover:text-gray-900 active:bg-gray-200 ${focusRing}`}
+              >
+                <FiLogOut className="text-lg" />
+                Log out
+              </button>
+            )}
           </div>
         </div>
       </aside>
