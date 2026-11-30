@@ -1,9 +1,7 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
+import DatePicker from "../DatePicker";
 
-const inputStyle =
-  "mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-indigo-500";
-
-const AddTaskModal = ({ members, onClose, onSave }) => {
+const AddTaskModal = ({ members = [], onClose, onSave }) => {
   const [form, setForm] = useState({
     title: "",
     assignee: members[0]?.name || "",
@@ -11,18 +9,65 @@ const AddTaskModal = ({ members, onClose, onSave }) => {
     status: "To Do",
     dueDate: "",
   });
+  const [errors, setErrors] = useState({});
+  const formRef = useRef(null);
+
+  const today = new Date().toLocaleDateString("en-CA");
+
+  const getInputClass = (fieldName) =>
+    `mt-1 w-full rounded-lg border px-3 py-2 text-sm outline-none transition-colors ${
+      errors[fieldName]
+        ? "border-red-300 focus:border-red-400"
+        : "border-gray-300 focus:border-indigo-500"
+    }`;
+
+  const validate = () => {
+    const newErrors = {};
+
+    if (!form.title.trim()) {
+      newErrors.title = "Task title is required";
+    } else if (form.title.trim().length < 3) {
+      newErrors.title = "Title must be at least 3 characters";
+    }
+
+    if (!form.assignee.trim()) {
+      newErrors.assignee = "Assignee is required";
+    }
+
+    if (!form.dueDate) {
+      newErrors.dueDate = "Due date is required";
+    } else if (form.dueDate < today) {
+      newErrors.dueDate = "Due date cannot be in the past";
+    }
+
+    setErrors(newErrors);
+
+    const firstErrorField = Object.keys(newErrors)[0];
+    if (firstErrorField) {
+      formRef.current?.querySelector(`[name="${firstErrorField}"]`)?.focus();
+    }
+
+    return Object.keys(newErrors).length === 0;
+  };
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setForm({ ...form, [name]: value });
+
+    if (errors[name]) {
+      setErrors({ ...errors, [name]: "" });
+    }
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
 
+    if (!validate()) return;
+
     onSave({
       id: Date.now(),
-      title: form.title,
-      assignee: form.assignee,
+      title: form.title.trim(),
+      assignee: form.assignee.trim(),
       priority: form.priority,
       status: form.status,
       dueDate: form.dueDate,
@@ -34,7 +79,9 @@ const AddTaskModal = ({ members, onClose, onSave }) => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
       <form
+        ref={formRef}
         onSubmit={handleSubmit}
+        noValidate
         className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-xl bg-base-100 p-5 shadow-xl sm:p-6"
       >
         <h2 className="text-xl font-bold text-gray-900">Add Task</h2>
@@ -46,9 +93,11 @@ const AddTaskModal = ({ members, onClose, onSave }) => {
               name="title"
               value={form.title}
               onChange={handleChange}
-              required
-              className={inputStyle}
+              className={getInputClass("title")}
             />
+            {errors.title && (
+              <p className="mt-1 text-xs text-red-400">{errors.title}</p>
+            )}
           </label>
 
           <label className="block text-sm font-medium text-gray-700">
@@ -58,8 +107,7 @@ const AddTaskModal = ({ members, onClose, onSave }) => {
                 name="assignee"
                 value={form.assignee}
                 onChange={handleChange}
-                required
-                className={inputStyle}
+                className={getInputClass("assignee")}
               >
                 {members.map((member) => (
                   <option key={member.id} value={member.name}>
@@ -72,9 +120,11 @@ const AddTaskModal = ({ members, onClose, onSave }) => {
                 name="assignee"
                 value={form.assignee}
                 onChange={handleChange}
-                required
-                className={inputStyle}
+                className={getInputClass("assignee")}
               />
+            )}
+            {errors.assignee && (
+              <p className="mt-1 text-xs text-red-400">{errors.assignee}</p>
             )}
           </label>
 
@@ -85,7 +135,7 @@ const AddTaskModal = ({ members, onClose, onSave }) => {
                 name="priority"
                 value={form.priority}
                 onChange={handleChange}
-                className={inputStyle}
+                className={getInputClass("priority")}
               >
                 <option>Urgent</option>
                 <option>High</option>
@@ -100,7 +150,7 @@ const AddTaskModal = ({ members, onClose, onSave }) => {
                 name="status"
                 value={form.status}
                 onChange={handleChange}
-                className={inputStyle}
+                className={getInputClass("status")}
               >
                 <option>To Do</option>
                 <option>In Progress</option>
@@ -110,17 +160,22 @@ const AddTaskModal = ({ members, onClose, onSave }) => {
             </label>
           </div>
 
-          <label className="block text-sm font-medium text-gray-700">
-            Due Date
-            <input
-              type="date"
+          <div>
+            <span className="mb-1 block text-sm font-medium text-gray-700">
+              Due Date
+            </span>
+            <DatePicker
               name="dueDate"
+              min={today}
               value={form.dueDate}
               onChange={handleChange}
-              required
-              className={inputStyle}
+              hasError={Boolean(errors.dueDate)}
+              openUp
             />
-          </label>
+            {errors.dueDate && (
+              <p className="mt-1 text-xs text-red-400">{errors.dueDate}</p>
+            )}
+          </div>
         </div>
 
         <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">

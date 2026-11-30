@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { FiX } from "react-icons/fi";
 import { btnPrimary, btnOutline } from "../../styles/ui";
+import DatePicker from "../DatePicker"; // عدل المسار لو الملف في فولدر مختلف
 
 const teamMembers = [
   { name: "Sara Mostafa", initials: "SM", color: "bg-indigo-500" },
@@ -32,10 +33,17 @@ const formatDate = (value) =>
       })
     : "";
 
-const fieldClass =
-  "block w-full min-w-0 rounded-lg border border-gray-300 bg-base-100 px-3 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 transition-colors hover:border-gray-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-border";
+const baseFieldClass =
+  "block w-full min-w-0 rounded-lg border bg-base-100 px-3 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 transition-colors focus:outline-none";
 
-function Field({ label, htmlFor, className = "", children }) {
+const getFieldClass = (hasError) =>
+  `${baseFieldClass} ${
+    hasError
+      ? "border-red-300 focus:border-red-400"
+      : "border-gray-300 hover:border-gray-400 focus:border-brand focus:ring-2 focus:ring-brand-border"
+  }`;
+
+function Field({ label, htmlFor, error, className = "", children }) {
   return (
     <div className={className}>
       <label
@@ -45,6 +53,7 @@ function Field({ label, htmlFor, className = "", children }) {
         {label}
       </label>
       {children}
+      {error && <p className="mt-1 text-xs text-red-400">{error}</p>}
     </div>
   );
 }
@@ -56,7 +65,7 @@ function SelectField({ id, value, onChange, options }) {
         id={id}
         value={value}
         onChange={onChange}
-        className={`${fieldClass} cursor-pointer appearance-none pr-9`}
+        className={`${getFieldClass(false)} cursor-pointer appearance-none pr-9`}
       >
         {options.map((option) => (
           <option key={option} value={option}>
@@ -64,7 +73,7 @@ function SelectField({ id, value, onChange, options }) {
           </option>
         ))}
       </select>
-      <span className="pointer-events-none absolute right-3 top-1/2 -trangray-y-1/2 text-xs text-gray-700">
+      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-700">
         ▾
       </span>
     </div>
@@ -83,10 +92,13 @@ function MemberAvatar({ member }) {
 
 function CreateProjectModal({ onClose, onSave }) {
   const dialogRef = useRef(null);
+  const formRef = useRef(null);
   const [form, setForm] = useState(emptyForm);
   const [members, setMembers] = useState([]);
   const [showPicker, setShowPicker] = useState(false);
-  const [error, setError] = useState("");
+  const [errors, setErrors] = useState({});
+
+  const today = new Date().toLocaleDateString("en-CA");
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -94,8 +106,15 @@ function CreateProjectModal({ onClose, onSave }) {
   }, []);
 
   const update = (field) => (e) => {
-    setError("");
-    setForm((prev) => ({ ...prev, [field]: e.target.value }));
+    const value = e.target.value;
+    setForm((prev) => ({ ...prev, [field]: value }));
+
+    if (errors[field]) {
+      setErrors((prev) => ({ ...prev, [field]: "" }));
+    }
+    if (field === "startDate" && errors.dueDate) {
+      setErrors((prev) => ({ ...prev, dueDate: "" }));
+    }
   };
 
   const selected = teamMembers.filter((m) => members.includes(m.name));
@@ -110,13 +129,37 @@ function CreateProjectModal({ onClose, onSave }) {
     setMembers((prev) => prev.filter((n) => n !== name));
   };
 
+  const validate = () => {
+    const newErrors = {};
+
+    if (!form.name.trim()) {
+      newErrors.name = "Project name is required";
+    } else if (form.name.trim().length < 3) {
+      newErrors.name = "Project name must be at least 3 characters";
+    }
+
+    if (!form.dueDate) {
+      newErrors.dueDate = "Due date is required";
+    } else if (form.startDate && form.dueDate < form.startDate) {
+      newErrors.dueDate = "Due date can't be before the start date";
+    } else if (!form.startDate && form.dueDate < today) {
+      newErrors.dueDate = "Due date cannot be in the past";
+    }
+
+    setErrors(newErrors);
+
+    const firstErrorField = Object.keys(newErrors)[0];
+    if (firstErrorField) {
+      formRef.current?.querySelector(`[name="${firstErrorField}"]`)?.focus();
+    }
+
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    if (form.startDate && form.dueDate < form.startDate) {
-      setError("Due date can't be before the start date.");
-      return;
-    }
+    if (!validate()) return;
 
     onSave?.({
       id: Date.now(),
@@ -142,7 +185,7 @@ function CreateProjectModal({ onClose, onSave }) {
       className="modal"
     >
       <div className="modal-box max-w-2xl rounded-2xl border border-gray-200 bg-base-100 p-5 shadow-xl sm:p-6">
-        <form onSubmit={handleSubmit}>
+        <form ref={formRef} onSubmit={handleSubmit} noValidate>
           <h2
             id="create-project-title"
             className="text-xl font-bold text-gray-900"
@@ -154,15 +197,19 @@ function CreateProjectModal({ onClose, onSave }) {
           </p>
 
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="Project name" htmlFor="project-name">
+            <Field
+              label="Project name"
+              htmlFor="project-name"
+              error={errors.name}
+            >
               <input
                 id="project-name"
+                name="name"
                 type="text"
-                required
                 value={form.name}
                 onChange={update("name")}
                 placeholder="e.g. Mobile App v2"
-                className={fieldClass}
+                className={getFieldClass(errors.name)}
               />
             </Field>
 
@@ -176,24 +223,26 @@ function CreateProjectModal({ onClose, onSave }) {
             </Field>
 
             <Field label="Start date" htmlFor="project-start">
-              <input
+              <DatePicker
                 id="project-start"
-                type="date"
+                name="startDate"
                 value={form.startDate}
                 onChange={update("startDate")}
-                className={fieldClass}
               />
             </Field>
 
-            <Field label="Due date" htmlFor="project-due">
-              <input
+            <Field
+              label="Due date"
+              htmlFor="project-due"
+              error={errors.dueDate}
+            >
+              <DatePicker
                 id="project-due"
-                type="date"
-                required
-                min={form.startDate || undefined}
+                name="dueDate"
+                min={form.startDate || today}
                 value={form.dueDate}
                 onChange={update("dueDate")}
-                className={fieldClass}
+                hasError={Boolean(errors.dueDate)}
               />
             </Field>
 
@@ -222,11 +271,12 @@ function CreateProjectModal({ onClose, onSave }) {
             >
               <textarea
                 id="project-description"
+                name="description"
                 rows={3}
                 value={form.description}
                 onChange={update("description")}
                 placeholder="What is this project about?"
-                className={`${fieldClass} resize-none`}
+                className={`${getFieldClass(false)} resize-none`}
               />
             </Field>
 
@@ -284,15 +334,6 @@ function CreateProjectModal({ onClose, onSave }) {
               )}
             </div>
           </div>
-
-          {error && (
-            <p
-              role="alert"
-              className="mt-4 text-sm font-medium text-red-600 dark:text-red-400"
-            >
-              {error}
-            </p>
-          )}
 
           <div className="mt-6 flex justify-end gap-2">
             <button
