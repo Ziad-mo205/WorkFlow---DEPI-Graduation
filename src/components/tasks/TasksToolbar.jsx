@@ -60,7 +60,7 @@ const TasksToolbar = ({
   const noFilters = !status && !priority && !assignee;
   const views = [
     { to: `${base}/tasks`, label: "List" },
-    { to: `${base}/kanban`, label: "Board" },
+    { to: `${base}/board`, label: "Board" },
   ];
 
   return (

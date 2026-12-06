@@ -10,7 +10,7 @@ import { formatDate, isOverdue, priorityStyles } from "../../../data/tasks";
 const menuItem =
   "flex w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm font-medium transition-colors";
 
-function KanbanCard({ task, canManage, onEdit, onDelete }) {
+function BoardCard({ task, canManage, onEdit, onDelete }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
   const base = useRoleBase();
@@ -104,4 +104,4 @@ function KanbanCard({ task, canManage, onEdit, onDelete }) {
   );
 }
 
-export default KanbanCard;
+export default BoardCard;

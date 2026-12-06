@@ -1,6 +1,6 @@
 import { useState } from "react";
 import TasksToolbar from "../components/tasks/TasksToolbar";
-import KanbanColumn from "../components/tasks/kanban/KanbanColumn";
+import BoardColumn from "../components/tasks/board/BoardColumn";
 import CreateTaskModal from "../components/tasks/CreateTaskModal";
 import EditTaskModal from "../components/tasks/EditTaskModal";
 import confirmDeleteTask from "../utils/confirmDeleteTask";
@@ -11,7 +11,7 @@ import { statuses } from "../data/tasks";
 const emptyBox =
   "rounded-xl border border-dashed border-gray-300 bg-base-100 py-20 text-center";
 
-function KanbanBoard() {
+function TaskBoard() {
   const { user: currentUser } = useAuth();
   const { tasks, addTask, editTask, deleteTask } = useTasks();
 
@@ -90,7 +90,7 @@ function KanbanBoard() {
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {statuses.map((s) => (
-            <KanbanColumn
+            <BoardColumn
               key={s.name}
               status={s}
               tasks={filteredTasks.filter((task) => task.status === s.name)}
@@ -120,4 +120,4 @@ function KanbanBoard() {
   );
 }
 
-export default KanbanBoard;
+export default TaskBoard;

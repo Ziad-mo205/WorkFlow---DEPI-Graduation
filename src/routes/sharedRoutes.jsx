@@ -3,7 +3,7 @@ import ProjectsList from "../pages/ProjectsList";
 import ProjectDetails from "../pages/ProjectDetails";
 import TasksList from "../pages/TasksList";
 import TaskDetails from "../pages/TaskDetails";
-import KanbanBoard from "../pages/KanbanBoard";
+import TaskBoard from "../pages/TaskBoard";
 import SettingsLayout from "../pages/settings/SettingsLayout";
 import ProfileSettings from "../pages/settings/ProfileSettings";
 import NotificationSettings from "../pages/settings/NotificationSettings";
@@ -25,7 +25,7 @@ export const workRoutes = (
     <Route path="projects/:projectId" element={<ProjectDetails />} />
     <Route path="tasks" element={<TasksList />} />
     <Route path="tasks/:taskId" element={<TaskDetails />} />
-    <Route path="kanban" element={<KanbanBoard />} />
+    <Route path="board" element={<TaskBoard />} />
     <Route path="leave-requests" element={<LeaveRequestsRoute />} />
     <Route path="announcements" element={<AnnouncementsRoute />} />
     <Route path="settings" element={<SettingsLayout />}>

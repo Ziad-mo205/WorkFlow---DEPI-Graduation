@@ -1,6 +1,6 @@
-import KanbanCard from "./KanbanCard";
+import BoardCard from "./BoardCard";
 
-function KanbanColumn({ status, tasks, canManage, onEdit, onDelete }) {
+function BoardColumn({ status, tasks, canManage, onEdit, onDelete }) {
   const headingId = `column-${status.name.replace(/\s+/g, "-").toLowerCase()}`;
 
   return (
@@ -26,7 +26,7 @@ function KanbanColumn({ status, tasks, canManage, onEdit, onDelete }) {
       {tasks.length > 0 ? (
         <ul className="flex flex-col gap-3">
           {tasks.map((task) => (
-            <KanbanCard
+            <BoardCard
               key={task.id}
               task={task}
               canManage={canManage}
@@ -44,4 +44,4 @@ function KanbanColumn({ status, tasks, canManage, onEdit, onDelete }) {
   );
 }
 
-export default KanbanColumn;
+export default BoardColumn;

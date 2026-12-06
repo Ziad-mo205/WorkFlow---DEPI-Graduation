@@ -74,7 +74,7 @@ function Sidebar({ isOpen, onClose }) {
 
         <nav className="flex flex-col gap-1 px-3 pb-4 pt-2 lg:py-4">
           {links.map(({ label, icon: Icon, to }) => {
-            const isBoardPage = to === "tasks" && pathname.includes("/kanban");
+            const isBoardPage = to === "tasks" && pathname.includes("/board");
 
             return (
               <NavLink

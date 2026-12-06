@@ -14,7 +14,7 @@ const assignees = Object.keys(people);
 
 const views = [
   { to: "/tasks", label: "List" },
-  { to: "/kanban", label: "Board" },
+  { to: "/board", label: "Board" },
 ];
 
 function FilterSelect({ label, value, options, onChange }) {
@@ -47,7 +47,7 @@ function FilterSelect({ label, value, options, onChange }) {
   );
 }
 
-function KanbanToolbar({
+function BoardToolbar({
   filters,
   onFilterChange,
   onReset,
@@ -143,4 +143,4 @@ function KanbanToolbar({
   );
 }
 
-export default KanbanToolbar;
+export default BoardToolbar;
