@@ -35,6 +35,16 @@ export const letterAndNumber =
   (v) =>
     isBlank(v) || (/[A-Za-z]/.test(v) && /\d/.test(v)) ? "" : message;
 
+export const uppercase =
+  (message = "Use at least one uppercase letter.") =>
+  (v) =>
+    isBlank(v) || /[A-Z]/.test(v) ? "" : message;
+
+export const specialCharacter =
+  (message = "Use at least one special character, such as @ or !.") =>
+  (v) =>
+    isBlank(v) || /[!@#$%^&*()_+=[\]{};':"\\|,.<>/?`~-]/.test(v) ? "" : message;
+
 export const matches = (field, message) => (v, values) =>
   v === values[field] ? "" : message;
 

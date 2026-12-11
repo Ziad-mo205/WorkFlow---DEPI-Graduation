@@ -42,7 +42,7 @@ function GuestLayout() {
 
   if (!REQUIRE_LOGIN) {
     return justAuthenticated ? (
-      <Navigate to={homePath("Employee")} replace />
+      <Navigate to={homePath(user.role)} replace />
     ) : (
       <Outlet />
     );

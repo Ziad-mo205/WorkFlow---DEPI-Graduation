@@ -5,20 +5,21 @@ import { useAuth } from "../../context/AuthContext";
 import useForm from "../../hooks/useForm";
 import { btnPrimary } from "../../styles/ui";
 import {
-  differsFrom,
   letterAndNumber,
+  uppercase,
+  specialCharacter,
   matches,
   minLength,
   required,
 } from "../../utils/validation";
 
 const schema = {
-  currentPassword: [required("Enter your current password.")],
   newPassword: [
     required("Choose a new password."),
     minLength(8, "Use at least 8 characters."),
     letterAndNumber(),
-    differsFrom("currentPassword", "Your new password must be different."),
+    uppercase(),
+    specialCharacter(),
   ],
   confirmPassword: [
     required("Confirm your new password."),
@@ -26,15 +27,17 @@ const schema = {
   ],
 };
 
-const empty = { currentPassword: "", newPassword: "", confirmPassword: "" };
+const empty = { newPassword: "", confirmPassword: "" };
 
 function SecuritySettings() {
-  const { changePassword } = useAuth();
+  const { changePassword, loading } = useAuth();
   const [done, setDone] = useState(false);
   const form = useForm({ initialValues: empty, schema });
 
-  const submit = form.handleSubmit(({ currentPassword, newPassword }) => {
-    const result = changePassword(currentPassword, newPassword);
+  const submit = form.handleSubmit(async ({ newPassword, confirmPassword }) => {
+    if (loading) return;
+    setDone(false);
+    const result = await changePassword(newPassword, confirmPassword);
     if (!result.ok) {
       form.setError(result.field ?? "form", result.error);
       return;
@@ -50,18 +53,13 @@ function SecuritySettings() {
       onChange={() => setDone(false)}
       className="rounded-xl border border-gray-200 bg-base-100 p-5 shadow-sm sm:p-6"
     >
+      <fieldset disabled={loading} className="min-w-0">
       <p className="text-sm text-gray-500">
         Change your password. Use one you don’t use anywhere else.
       </p>
 
       <div className="mt-5 max-w-md space-y-4">
         <FormError message={form.errors.form} />
-        <PasswordField
-          label="Current password"
-          required
-          autoComplete="current-password"
-          {...form.field("currentPassword")}
-        />
         <PasswordField
           label="New password"
           required
@@ -79,7 +77,7 @@ function SecuritySettings() {
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <button type="submit" className={`${btnPrimary} px-4 py-2.5`}>
-          Change password
+          {loading ? "Saving..." : "Change password"}
         </button>
         {done && (
           <p
@@ -90,6 +88,7 @@ function SecuritySettings() {
           </p>
         )}
       </div>
+      </fieldset>
     </form>
   );
 }

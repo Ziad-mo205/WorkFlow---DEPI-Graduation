@@ -1,12 +1,8 @@
-import { Navigate, Outlet, useLocation } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { Outlet } from "react-router-dom";
+import ProtectedRoute from "../components/ProtectedRoute";
 
 function PrivateLayout() {
-  const { user } = useAuth();
-  const location = useLocation();
-
-  if (!user) return <Navigate to="/login" replace state={{ from: location }} />;
-  return <Outlet />;
+  return <ProtectedRoute><Outlet /></ProtectedRoute>;
 }
 
 export default PrivateLayout;

@@ -1,241 +1,153 @@
-import { useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { REQUIRE_LOGIN } from "../config/auth";
 import { getInitials } from "../utils/initials";
-import { roleFromPath } from "../utils/paths";
+import { homePath, roleFromPath } from "../utils/paths";
 import { AuthContext } from "./AuthContext";
+import { useTheme } from "./ThemeContext";
+import { getAccount, loginAccount, registerAccount, updateAccount, updatePassword } from "../services/auth";
+import { setAuthToken } from "../services/api";
 
-const USERS_KEY = "workflow-users";
-const SESSION_KEY = "workflow-session";
-
-const COLORS = [
-  "bg-indigo-600",
-  "bg-emerald-600",
-  "bg-pink-600",
-  "bg-amber-600",
-  "bg-sky-600",
-  "bg-violet-600",
-];
-const defaultPrefs = {
-  taskAlerts: true,
-  deadlineAlerts: true,
-  leaveAlerts: true,
-};
-
-const makeAvatar = (name) => {
-  const initials = getInitials(name);
+function prepareUser(account) {
   return {
-    initials,
-    bgColor: COLORS[(initials.charCodeAt(0) || 0) % COLORS.length],
+    ...account,
+    avatar: { initials: getInitials(account.name), bgColor: "bg-indigo-600", ...account.avatar },
+    prefs: {
+      taskAlerts: account.prefs?.taskAlerts ?? account.taskAlerts ?? true,
+      deadlineAlerts: account.prefs?.deadlineAlerts ?? account.deadlineAlerts ?? true,
+      leaveAlerts: account.prefs?.leaveAlerts ?? account.leaveAlerts ?? true,
+    },
   };
-};
+}
 
-const omitPassword = (account) => {
-  const publicUser = { ...account };
-  delete publicUser.password;
-  return publicUser;
-};
-
-const demoUsers = [
-  {
-    id: 1,
-    name: "Nour Hassan",
-    email: "admin@workflow.com",
-    password: "Admin1234",
-    role: "Admin",
-    jobTitle: "System Administrator",
-    department: "IT",
-  },
-  {
-    id: 2,
-    name: "Omar Khaled",
-    email: "manager@workflow.com",
-    password: "Manager1234",
-    role: "Manager",
-    jobTitle: "Project Manager",
-    department: "Delivery",
-  },
-  {
-    id: 3,
-    name: "Sara Mostafa",
-    email: "employee@workflow.com",
-    password: "Employee1234",
-    role: "Employee",
-    jobTitle: "Frontend Developer",
-    department: "Engineering",
-  },
-].map((u) => ({
-  phone: "",
-  language: "English",
-  timeZone: "Africa/Cairo",
-  prefs: defaultPrefs,
-  avatar: makeAvatar(u.name),
-  ...u,
-}));
-
-const read = (storage, key, fallback) => {
-  try {
-    const raw = storage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch {
-    return fallback;
-  }
-};
-
-const write = (storage, key, value) => {
-  try {
-    storage.setItem(key, JSON.stringify(value));
-  } catch {
-    // المتصفح مانع التخزين
-  }
-};
-
-const clearSession = () => {
-  try {
-    localStorage.removeItem(SESSION_KEY);
-    sessionStorage.removeItem(SESSION_KEY);
-  } catch {
-    // المتصفح مانع التخزين
-  }
-};
+const previewUsers = [
+  { id: "preview-admin", name: "Nour Hassan", role: "Admin", email: "admin@workflow.com", jobTitle: "System Administrator", department: "IT" },
+  { id: "preview-manager", name: "Omar Khaled", role: "Manager", email: "manager@workflow.com", jobTitle: "Project Manager", department: "Delivery" },
+  { id: "preview-employee", name: "Sara Mostafa", role: "Employee", email: "employee@workflow.com", jobTitle: "Frontend Developer", department: "Engineering" },
+].map(prepareUser);
 
 function AuthProvider({ children }) {
-  const { pathname } = useLocation();
-  const [users, setUsers] = useState(() =>
-    read(localStorage, USERS_KEY, demoUsers),
-  );
-  const [sessionId, setSessionId] = useState(
-    () =>
-      read(localStorage, SESSION_KEY, null) ??
-      read(sessionStorage, SESSION_KEY, null),
-  );
+  const [account, setAccount] = useState(null);
+  const [token, setToken] = useState(() => localStorage.getItem("token") || "");
+  const [userLoading, setUserLoading] = useState(() => Boolean(localStorage.getItem("token")));
+  const [loading, setLoading] = useState(false);
   const [justAuthenticated, setJustAuthenticated] = useState(false);
+  const [restoreError, setRestoreError] = useState("");
+  const { setTheme } = useTheme();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const previewUser = previewUsers.find((item) => item.role === roleFromPath(pathname));
+  const user = account || (!REQUIRE_LOGIN ? previewUser : null);
 
-  const previewAccount = demoUsers.find(
-    (u) => u.role === roleFromPath(pathname),
-  );
-  const activeId = REQUIRE_LOGIN ? sessionId : previewAccount.id;
+  async function login(userData, rememberMe) {
+    if (loading) return { ok: false, error: "Please wait for the current request." };
+    setLoading(true);
+    try {
+      const { data: result } = await loginAccount(userData);
+      if (rememberMe) localStorage.setItem("token", result.data.token);
+      else localStorage.removeItem("token");
+      setAuthToken(result.data.token);
+      setToken(result.data.token);
+      setAccount(prepareUser(result.data.user));
+      if (result.data.user.appearance) setTheme(result.data.user.appearance);
+      setRestoreError("");
+      setJustAuthenticated(true);
+      navigate(homePath(result.data.user.role));
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, error: error.response?.data?.message || "Could not connect to the server. Please try again." };
+    } finally { setLoading(false); }
+  }
 
-  const found =
-    users.find((u) => u.id === activeId) ??
-    (REQUIRE_LOGIN ? undefined : previewAccount);
-  const user = found ? omitPassword(found) : null;
+  async function signup(values, image) {
+    if (loading) return { ok: false, error: "Please wait for the current request." };
+    setLoading(true);
+    const data = new FormData();
+    for (const field of ["name", "email", "jobTitle", "department", "password", "confirmPassword"]) data.append(field, values[field]);
+    if (image) data.append("image", image);
+    try {
+      const { data: result } = await registerAccount(data);
+      return { ok: true, error: "", message: result.message };
+    } catch (error) {
+      return { ok: false, error: error.response?.data?.message || "Could not connect to the server. Please try again." };
+    } finally { setLoading(false); }
+  }
 
-  const saveUsers = (next) => {
-    setUsers(next);
-    write(localStorage, USERS_KEY, next);
-  };
-
-  const startSession = (id, remember) => {
-    clearSession();
-    write(remember ? localStorage : sessionStorage, SESSION_KEY, id);
-    setSessionId(id);
-    setJustAuthenticated(true);
-  };
-
-  const login = ({ email, password }, remember = false) => {
-    const match = users.find(
-      (u) => u.email.toLowerCase() === email.trim().toLowerCase(),
-    );
-    if (!match || match.password !== password) {
-      return { ok: false, error: "Incorrect email or password." };
-    }
-    startSession(match.id, remember);
-    return { ok: true };
-  };
-
-  const signup = ({ name, email, password, jobTitle, department }) => {
-    if (
-      users.some((u) => u.email.toLowerCase() === email.trim().toLowerCase())
-    ) {
-      return {
-        ok: false,
-        field: "email",
-        error: "An account with this email already exists.",
-      };
-    }
-    const created = {
-      id: Date.now(),
-      name: name.trim(),
-      email: email.trim(),
-      password,
-      role: "Employee",
-      jobTitle: jobTitle.trim(),
-      department,
-      phone: "",
-      language: "English",
-      timeZone: "Africa/Cairo",
-      prefs: defaultPrefs,
-      avatar: makeAvatar(name),
-    };
-    saveUsers([...users, created]);
-    startSession(created.id, true);
-    return { ok: true };
-  };
-
-  const logout = () => {
-    clearSession();
-    setSessionId(null);
+  function logout() {
+    if (loading) return;
+    localStorage.removeItem("token");
+    setAuthToken("");
+    setToken("");
+    setAccount(null);
+    setUserLoading(false);
     setJustAuthenticated(false);
-  };
+    setRestoreError("");
+    navigate("/login");
+  }
 
-  const updateUser = (patch) => {
-    const taken =
-      patch.email &&
-      users.some(
-        (u) =>
-          u.id !== activeId &&
-          u.email.toLowerCase() === patch.email.trim().toLowerCase(),
-      );
-    if (taken) {
-      return {
-        ok: false,
-        field: "email",
-        error: "Another account already uses this email.",
-      };
+  async function updateUser(patch, image) {
+    if (!token || !account) return { ok: false, error: "Please log in to save changes. Preview data is not saved." };
+    if (loading) return { ok: false, error: "Please wait for the current request." };
+    setLoading(true);
+    const values = { ...account, ...patch, ...patch.prefs };
+    const data = new FormData();
+    for (const field of ["name", "email", "jobTitle", "phone", "language", "timeZone", "appearance", "taskAlerts", "deadlineAlerts", "leaveAlerts"]) {
+      if (values[field] !== undefined) data.append(field, values[field]);
     }
+    if (image) data.append("image", image);
+    try {
+      const { data: result } = await updateAccount(data, token);
+      const saved = prepareUser(result.data);
+      setAccount(saved);
+      return { ok: true, user: saved };
+    } catch (error) {
+      return { ok: false, error: error.response?.data?.message || "Could not connect to the server. Please try again.", field: error.response?.data?.errors?.[0]?.field };
+    } finally { setLoading(false); }
+  }
 
-    saveUsers(
-      users.map((u) =>
-        u.id === activeId
-          ? {
-              ...u,
-              ...patch,
-              ...(patch.name ? { avatar: makeAvatar(patch.name) } : {}),
-            }
-          : u,
-      ),
-    );
-    return { ok: true };
-  };
+  async function changePassword(newPassword, confirmPassword) {
+    if (!token || !account) return { ok: false, error: "Please log in to change your password." };
+    if (loading) return { ok: false, error: "Please wait for the current request." };
+    setLoading(true);
+    try {
+      const { data: result } = await updatePassword({ newPassword, confirmPassword }, token);
+      if (localStorage.getItem("token")) localStorage.setItem("token", result.data.token);
+      setAuthToken(result.data.token);
+      setToken(result.data.token);
+      setAccount(prepareUser(result.data.user));
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, error: error.response?.data?.message || "Could not connect to the server. Please try again." };
+    } finally { setLoading(false); }
+  }
 
-  const changePassword = (current, next) => {
-    if (!found || found.password !== current) {
-      return {
-        ok: false,
-        field: "currentPassword",
-        error: "Your current password is incorrect.",
-      };
+  useEffect(() => {
+    if (!token) return;
+    let cancelled = false;
+    async function restoreUser() {
+      try {
+        const { data: result } = await getAccount(token);
+        if (cancelled) return;
+        setAccount(prepareUser(result.data));
+        if (result.data.appearance) setTheme(result.data.appearance);
+        setRestoreError("");
+      } catch (error) {
+        if (cancelled) return;
+        if (error.response?.status === 401 || error.response?.status === 403) {
+          localStorage.removeItem("token");
+          setAuthToken("");
+          setToken(""); setAccount(null); setJustAuthenticated(false);
+        } else setRestoreError(error.response?.data?.message || "Could not restore your account. Check the server, then reload to try again.");
+      } finally { if (!cancelled) setUserLoading(false); }
     }
-    saveUsers(
-      users.map((u) => (u.id === activeId ? { ...u, password: next } : u)),
-    );
-    return { ok: true };
-  };
+    restoreUser();
+    return () => { cancelled = true; };
+  }, [token, setTheme]);
 
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        justAuthenticated,
-        login,
-        signup,
-        logout,
-        updateUser,
-        changePassword,
-      }}
-    >
-      {children}
+    <AuthContext.Provider value={{ user, token, userLoading, loading, isAuthenticated: Boolean(account && token), justAuthenticated, login, signup, logout, updateUser, changePassword }}>
+      {restoreError && <p role="alert" className="bg-red-50 p-3 text-sm text-red-700">{restoreError}</p>}
+      {userLoading ? <p className="p-6 text-gray-500">Checking your account...</p> : children}
     </AuthContext.Provider>
   );
 }
