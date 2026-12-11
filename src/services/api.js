@@ -1,6 +1,6 @@
 import { getApiUrl } from "./auth";
 
-let authToken = localStorage.getItem("token") || "";
+let authToken = localStorage.getItem("token") || sessionStorage.getItem("token") || "";
 
 export function setAuthToken(token) {
   authToken = token;
