@@ -1,12 +1,13 @@
 import TaskFormModal from "./TaskFormModal";
-import { createId } from "../../utils/id";
 
-const CreateTaskModal = ({ onClose, onSave }) => (
+const CreateTaskModal = ({ projects = [], members = [], onClose, onSave }) => (
   <TaskFormModal
+    projects={projects}
+    members={members}
     title="Create Task"
     submitLabel="Create Task"
     onClose={onClose}
-    onSave={(data) => onSave({ id: createId(), ...data })}
+    onSave={onSave}
   />
 );
 
