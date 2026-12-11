@@ -28,8 +28,8 @@ const previewUsers = [
 
 function AuthProvider({ children }) {
   const [account, setAccount] = useState(null);
-  const [token, setToken] = useState(() => localStorage.getItem("token") || "");
-  const [userLoading, setUserLoading] = useState(() => Boolean(localStorage.getItem("token")));
+  const [token, setToken] = useState(() => localStorage.getItem("token") || sessionStorage.getItem("token") || "");
+  const [userLoading, setUserLoading] = useState(() => Boolean(token));
   const [loading, setLoading] = useState(false);
   const [justAuthenticated, setJustAuthenticated] = useState(false);
   const [restoreError, setRestoreError] = useState("");
@@ -44,8 +44,10 @@ function AuthProvider({ children }) {
     setLoading(true);
     try {
       const { data: result } = await loginAccount(userData);
+      localStorage.removeItem("token");
+      sessionStorage.removeItem("token");
       if (rememberMe) localStorage.setItem("token", result.data.token);
-      else localStorage.removeItem("token");
+      else sessionStorage.setItem("token", result.data.token);
       setAuthToken(result.data.token);
       setToken(result.data.token);
       setAccount(prepareUser(result.data.user));
@@ -76,6 +78,7 @@ function AuthProvider({ children }) {
   function logout() {
     if (loading) return;
     localStorage.removeItem("token");
+    sessionStorage.removeItem("token");
     setAuthToken("");
     setToken("");
     setAccount(null);
@@ -112,6 +115,7 @@ function AuthProvider({ children }) {
     try {
       const { data: result } = await updatePassword({ newPassword, confirmPassword }, token);
       if (localStorage.getItem("token")) localStorage.setItem("token", result.data.token);
+      else sessionStorage.setItem("token", result.data.token);
       setAuthToken(result.data.token);
       setToken(result.data.token);
       setAccount(prepareUser(result.data.user));
@@ -135,6 +139,7 @@ function AuthProvider({ children }) {
         if (cancelled) return;
         if (error.response?.status === 401 || error.response?.status === 403) {
           localStorage.removeItem("token");
+          sessionStorage.removeItem("token");
           setAuthToken("");
           setToken(""); setAccount(null); setJustAuthenticated(false);
         } else setRestoreError(error.response?.data?.message || "Could not restore your account. Check the server, then reload to try again.");
