@@ -9,6 +9,7 @@ const statusNames = statuses.map((s) => s.name);
 
 function TaskFormModal({
   task,
+  projects,
   members,
   hideProject = false,
   title,
@@ -21,7 +22,7 @@ function TaskFormModal({
       required("Enter a task title."),
       minLength(3, "Title must be at least 3 characters."),
     ],
-    project: [required("Enter the project name.")],
+    project: [required("Choose a project.")],
     assignee: [required("Choose who is responsible for this task.")],
     dueDate: [
       required("Pick a due date."),
@@ -67,14 +68,23 @@ function TaskFormModal({
         placeholder="e.g. Checkout page layout"
         {...form.field("title")}
       />
-      {!hideProject && (
-        <TextField
-          label="Project"
-          required
-          placeholder="e.g. Docan Shop"
-          {...form.field("project")}
-        />
-      )}
+      {!hideProject &&
+        (projects?.length > 0 ? (
+          <SelectField
+            label="Project"
+            required
+            placeholder="Select project"
+            options={projects.map((p) => p.name)}
+            {...form.field("project")}
+          />
+        ) : (
+          <TextField
+            label="Project"
+            required
+            placeholder="e.g. Docan Shop"
+            {...form.field("project")}
+          />
+        ))}
       {members?.length > 0 ? (
         <SelectField
           label="Assignee"
