@@ -1,11 +1,13 @@
-const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
+import { getApiUrl } from "./auth";
+
+let authToken = localStorage.getItem("token") || "";
+
+export function setAuthToken(token) {
+  authToken = token;
+}
 
 export function getAuthToken() {
-  return (
-    localStorage.getItem("workflow_token") ||
-    import.meta.env.VITE_DEV_TOKEN ||
-    ""
-  );
+  return authToken;
 }
 
 async function request(endpoint, options = {}) {
@@ -16,7 +18,7 @@ async function request(endpoint, options = {}) {
     ...options.headers,
   };
 
-  const response = await fetch(`${BASE_URL}${endpoint}`, {
+  const response = await fetch(`${getApiUrl()}${endpoint}`, {
     ...options,
     headers,
   });

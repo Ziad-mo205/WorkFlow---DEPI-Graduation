@@ -10,11 +10,16 @@ import PrivateLayout from "./Layouts/PrivateLayout";
 import AdminLayout from "./Layouts/AdminLayout";
 import ManagerLayout from "./Layouts/ManagerLayout";
 import EmployeeLayout from "./Layouts/EmployeeLayout";
-import { homePath } from "./utils/paths";
+import { homePath, roleBase } from "./utils/paths";
 
 function HomeRedirect() {
   const { user } = useAuth();
   return <Navigate to={user ? homePath(user.role) : "/login"} replace />;
+}
+
+function SettingsRedirect() {
+  const { user } = useAuth();
+  return <Navigate to={`${roleBase[user?.role] ?? "/employee"}/settings/profile`} replace />;
 }
 
 function App() {
@@ -34,6 +39,8 @@ function App() {
           </Route>
 
           <Route path="/" element={<HomeRedirect />} />
+          <Route path="/profile" element={<SettingsRedirect />} />
+          <Route path="/settings" element={<SettingsRedirect />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </TasksProvider>

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { FiCheck, FiPlus, FiUser } from "react-icons/fi";
 import ThemeToggle from "../components/ThemeToggle";
@@ -16,6 +17,8 @@ import { btnOutline, btnPrimary, iconBtnRound } from "../styles/ui";
 import {
   email,
   letterAndNumber,
+  uppercase,
+  specialCharacter,
   matches,
   minLength,
   required,
@@ -47,6 +50,8 @@ const schema = {
     required("Choose a password."),
     minLength(8, "Use at least 8 characters."),
     letterAndNumber(),
+    uppercase(),
+    specialCharacter(),
   ],
   confirmPassword: [
     required("Confirm your password."),
@@ -56,7 +61,8 @@ const schema = {
 };
 
 function SignUp() {
-  const { signup } = useAuth();
+  const { signup, loading } = useAuth();
+  const [message, setMessage] = useState("");
   const photo = usePhoto();
   const form = useForm({
     initialValues: {
@@ -71,9 +77,17 @@ function SignUp() {
     schema,
   });
 
-  const submit = form.handleSubmit((values) => {
-    const result = signup(values);
-    if (!result.ok) form.setError(result.field ?? "form", result.error);
+  const submit = form.handleSubmit(async (values) => {
+    if (loading) return;
+    setMessage("");
+    const result = await signup(values, photo.photo?.file);
+    if (!result.ok) {
+      form.setError(result.field ?? "form", result.error);
+      return;
+    }
+    form.reset();
+    photo.clear();
+    setMessage(result.message);
   });
 
   return (
@@ -127,12 +141,14 @@ function SignUp() {
                 <span className="font-normal text-gray-500">(optional)</span>
               </p>
               <p className="mt-1 text-sm text-gray-500">
-                PNG, JPG, or WebP, up to 2 MB. Square photos look best.
+                PNG or JPG, up to 2 MB. Square photos look best.
               </p>
               <label className="relative mt-4 inline-flex">
                 <input
                   type="file"
-                  accept="image/png,image/jpeg,image/webp"
+                  accept="image/png,image/jpeg"
+                  disabled={loading}
+                  aria-label="Upload profile photo"
                   className="peer sr-only"
                   onChange={(e) => {
                     photo.select(e.target.files?.[0]);
@@ -161,6 +177,8 @@ function SignUp() {
 
           <form noValidate onSubmit={submit} className="mt-4 space-y-4">
             <FormError message={form.errors.form} />
+            {message && <p role="status" className="text-sm text-green-600">{message}</p>}
+            <fieldset disabled={loading} className="contents">
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <TextField
@@ -219,8 +237,9 @@ function SignUp() {
             </CheckboxField>
 
             <button type="submit" className={`${btnPrimary} h-12 w-full`}>
-              Create account
+              {loading ? "Creating account..." : "Create account"}
             </button>
+            </fieldset>
           </form>
 
           <p className="mt-4 text-center text-sm text-gray-500">

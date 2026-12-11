@@ -22,12 +22,20 @@ const options = [
 const defaults = { taskAlerts: true, deadlineAlerts: true, leaveAlerts: true };
 
 function NotificationSettings() {
-  const { user, updateUser } = useAuth();
+  const { user, updateUser, loading } = useAuth();
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState("");
   const prefs = { ...defaults, ...user.prefs };
 
-  const toggle = (key) => {
-    updateUser({ prefs: { ...prefs, [key]: !prefs[key] } });
+  const toggle = async (key) => {
+    if (loading) return;
+    setSaved(false);
+    setError("");
+    const result = await updateUser({ prefs: { ...prefs, [key]: !prefs[key] } });
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
     setSaved(true);
   };
 
@@ -49,6 +57,7 @@ function NotificationSettings() {
               </span>
               <input
                 type="checkbox"
+                disabled={loading}
                 role="switch"
                 checked={prefs[key]}
                 onChange={() => toggle(key)}
@@ -58,6 +67,7 @@ function NotificationSettings() {
           </li>
         ))}
       </ul>
+      {error && <p role="alert" className="mt-3 text-sm text-red-600">{error}</p>}
 
       <p
         role="status"

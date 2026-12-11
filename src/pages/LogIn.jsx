@@ -20,15 +20,16 @@ const schema = {
 };
 
 function LogIn() {
-  const { login } = useAuth();
+  const { login, loading } = useAuth();
   const [info, setInfo] = useState("");
   const form = useForm({
     initialValues: { email: "", password: "", remember: false },
     schema,
   });
 
-  const submit = form.handleSubmit(({ email: address, password, remember }) => {
-    const result = login({ email: address, password }, remember);
+  const submit = form.handleSubmit(async ({ email: address, password, remember }) => {
+    if (loading) return;
+    const result = await login({ email: address, password }, remember);
     if (!result.ok) form.setError("form", result.error);
   });
 
@@ -127,6 +128,7 @@ function LogIn() {
             className="mt-3 flex flex-col gap-3 lg:mt-5"
           >
             <FormError message={form.errors.form} />
+            <fieldset disabled={loading} className="contents">
 
             <TextField
               label="Email"
@@ -159,7 +161,7 @@ function LogIn() {
               type="submit"
               className={`${btnPrimary} mt-1 h-11 w-full lg:mt-5`}
             >
-              Log in
+              {loading ? "Logging in..." : "Log in"}
             </button>
 
             {info && (
@@ -167,6 +169,7 @@ function LogIn() {
                 {info}
               </p>
             )}
+            </fieldset>
           </form>
 
           <p className="mt-5 text-center text-sm text-gray-500">

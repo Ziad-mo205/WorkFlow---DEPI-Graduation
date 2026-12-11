@@ -13,7 +13,6 @@ import logo from "../assets/Logo.jpeg";
 import { useAuth } from "../context/AuthContext";
 import useRoleBase from "../hooks/useRoleBase";
 import { focusRing } from "../styles/ui";
-import { REQUIRE_LOGIN } from "../config/auth";
 
 const reviewerLinks = [
   { label: "Dashboard", icon: HiOutlineHome, to: "dashboard" },
@@ -42,7 +41,7 @@ const linksByRole = {
 
 function Sidebar({ isOpen, onClose }) {
   const { pathname } = useLocation();
-  const { user, logout } = useAuth();
+  const { user, logout, isAuthenticated, loading } = useAuth();
   const base = useRoleBase();
   const links = linksByRole[user.role] ?? [];
 
@@ -114,9 +113,10 @@ function Sidebar({ isOpen, onClose }) {
               </div>
             </NavLink>
 
-            {REQUIRE_LOGIN && (
+            {isAuthenticated && (
               <button
                 type="button"
+                disabled={loading}
                 onClick={() => {
                   onClose();
                   logout();

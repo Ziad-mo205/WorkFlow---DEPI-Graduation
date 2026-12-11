@@ -1,1 +1,1 @@
-export const REQUIRE_LOGIN = false;
+export const REQUIRE_LOGIN = true;

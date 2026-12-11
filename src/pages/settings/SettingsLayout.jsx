@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from "react-router-dom";
 import { FiBell, FiLock, FiUser } from "react-icons/fi";
 import useRoleBase from "../../hooks/useRoleBase";
+import { useAuth } from "../../context/AuthContext";
 import { focusRing } from "../../styles/ui";
 
 const sections = [
@@ -26,6 +27,7 @@ const sections = [
 
 function SettingsLayout() {
   const base = useRoleBase();
+  const { isAuthenticated } = useAuth();
 
   return (
     <div className="grid min-w-0 content-start gap-4 md:grid-cols-[15rem_minmax(0,1fr)]">
@@ -57,6 +59,7 @@ function SettingsLayout() {
       </nav>
 
       <div className="min-w-0">
+        {!isAuthenticated && <p role="status" className="mb-4 rounded-lg border border-brand-border bg-brand-soft p-3 text-sm">Preview mode. <NavLink to="/login" className="font-semibold underline">Log in</NavLink> to save your profile, photo and settings.</p>}
         <Outlet />
       </div>
     </div>

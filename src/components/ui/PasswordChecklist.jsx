@@ -1,11 +1,13 @@
 import { FiCheck, FiCircle } from "react-icons/fi";
 
 const checks = [
-  { label: "At least 8 characters", test: (v) => v.length >= 8 },
+  { label: "At least 8 characters", test: (v) => v.trim().length >= 8 },
   {
     label: "A letter and a number",
     test: (v) => /[A-Za-z]/.test(v) && /\d/.test(v),
   },
+  { label: "An uppercase letter", test: (v) => /[A-Z]/.test(v) },
+  { label: "A special character (for example @ or !)", test: (v) => /[!@#$%^&*()_+=[\]{};':"\\|,.<>/?`~-]/.test(v) },
 ];
 
 function PasswordChecklist({ value = "" }) {
