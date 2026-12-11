@@ -155,8 +155,9 @@ const ProjectsList = () => {
       />
 
       {loading ? (
-        <div className={emptyBox}>
-          <p className="text-gray-500">Loading projects...</p>
+        <div className={emptyBox} role="status">
+          <div aria-hidden="true" className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-4 border-brand border-t-transparent motion-reduce:animate-none" />
+          <p className="text-sm text-gray-500">Loading projects...</p>
         </div>
       ) : error ? (
         <div className={emptyBox}>
