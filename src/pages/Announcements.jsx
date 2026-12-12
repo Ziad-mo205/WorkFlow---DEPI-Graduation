@@ -167,7 +167,7 @@ const buildUrlWithParams = (baseUrl, suffix = "", params) => {
   const cleanSuffix = suffix ? `/${String(suffix).replace(/^\/+/, "")}` : "";
   const queryString = params
     ? `?${new URLSearchParams(
-        Object.entries(params).filter(([, v]) => v !== undefined && v !== null)
+        Object.entries(params).filter(([, v]) => v !== undefined && v !== null),
       ).toString()}`
     : "";
   return `${cleanBase}${cleanSuffix}${queryString}`;
@@ -196,7 +196,7 @@ const invokeClient = async (fullUrl, { method = "GET", body, params } = {}) => {
 const isNotFoundError = (err) => {
   const status = err?.response?.status || err?.status;
   const msg = String(
-    err?.response?.data?.message || err?.message || ""
+    err?.response?.data?.message || err?.message || "",
   ).toLowerCase();
   return status === 404 || msg.includes("not found");
 };
@@ -234,7 +234,7 @@ const Announcements = ({
 }) => {
   const [announcements, setAnnouncements] = useState(INITIAL_ANNOUNCEMENTS);
   const [selectedId, setSelectedId] = useState(
-    INITIAL_ANNOUNCEMENTS[0]?.id || null
+    INITIAL_ANNOUNCEMENTS[0]?.id || null,
   );
   const [isLoading, setIsLoading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -262,7 +262,7 @@ const Announcements = ({
       });
     } catch {
       setAnnouncements((prev) =>
-        prev.length > 0 ? prev : sortByImportant(INITIAL_ANNOUNCEMENTS)
+        prev.length > 0 ? prev : sortByImportant(INITIAL_ANNOUNCEMENTS),
       );
     } finally {
       setIsLoading(false);
@@ -306,13 +306,13 @@ const Announcements = ({
 
       setAnnouncements((prev) => {
         const exists = prev.some(
-          (item) => item.id === savedItem.id || item._id === savedItem._id
+          (item) => item.id === savedItem.id || item._id === savedItem._id,
         );
         const updated = exists
           ? prev.map((item) =>
               item.id === savedItem.id || item._id === savedItem._id
                 ? savedItem
-                : item
+                : item,
             )
           : [savedItem, ...prev];
         return sortByImportant(updated);

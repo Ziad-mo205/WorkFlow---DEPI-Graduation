@@ -1,133 +1,222 @@
-import { useState } from 'react'
+import { useState } from "react";
+import { FiX } from "react-icons/fi";
+import Swal from "sweetalert2";
+import { FormModal } from "../ui/Modal";
+import { DateField, SelectField, TextAreaField, TextField } from "../ui/fields";
+import useForm from "../../hooks/useForm";
+import { api } from "../../services/api";
+import { todayISO } from "../../utils/dateText";
+import { getInitials } from "../../utils/initials";
+import {
+  minLength,
+  notBefore,
+  notPast,
+  required,
+} from "../../utils/validation";
 
-const emptyForm = {
-  name: '',
-  description: '',
-  status: 'Active',
-  manager: '',
-  dueDate: '',
+const avatarColors = [
+  "bg-indigo-500",
+  "bg-sky-500",
+  "bg-emerald-500",
+  "bg-pink-500",
+  "bg-violet-500",
+  "bg-indigo-600",
+];
+
+const notPastWithoutStart = (v, values) =>
+  values.startDate ? "" : notPast("Due date can’t be in the past.")(v);
+
+const schema = {
+  name: [
+    required("Give your project a name."),
+    minLength(3, "Project name must be at least 3 characters."),
+  ],
+  manager: [required("Choose a project manager.")],
+  dueDate: [
+    required("Pick a due date."),
+    notBefore("startDate", "Due date can’t be before the start date."),
+    notPastWithoutStart,
+  ],
+};
+
+function MemberAvatar({ name = "" }) {
+  const hash = [...name].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
+  const color = avatarColors[hash % avatarColors.length];
+  return (
+    <span
+      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white ${color}`}
+    >
+      {getInitials(name)}
+    </span>
+  );
 }
 
-const inputStyle =
-  'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500'
+function CreateProjectModal({ onClose, onSave, users = [] }) {
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [showPicker, setShowPicker] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
-const CreateProjectModal = ({ onClose, onSave }) => {
-  const [form, setForm] = useState(emptyForm)
+  const normalizedUsers = users.map((u) => ({
+    id: u.id || u._id,
+    name: u.name,
+  }));
 
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value })
-  }
+  const form = useForm({
+    initialValues: {
+      name: "",
+      manager: normalizedUsers[0]?.name || "",
+      startDate: "",
+      dueDate: "",
+      status: "Active",
+      priority: "Medium",
+      description: "",
+    },
+    schema,
+  });
 
-  const handleSubmit = (e) => {
-    e.preventDefault()
+  const selected = normalizedUsers.filter((m) => selectedIds.includes(m.id));
+  const available = normalizedUsers.filter((m) => !selectedIds.includes(m.id));
 
-    // "2026-11-20" -> "Nov 20"
-    const formattedDate = new Date(form.dueDate + 'T00:00:00').toLocaleDateString('en-US', {
-      month: 'short',
-      day: '2-digit',
-    })
+  const submit = form.handleSubmit(async (v) => {
+    if (submitting) return;
+    try {
+      setSubmitting(true);
+      const managerObj = normalizedUsers.find((u) => u.name === v.manager);
+      const memberIds = [
+        ...new Set([managerObj?.id, ...selectedIds].filter(Boolean)),
+      ];
 
-    onSave({
-      id: Date.now(),
-      name: form.name,
-      description: form.description,
-      status: form.status,
-      manager: form.manager,
-      progress: 0,
-      dueDate: formattedDate,
-      members: [form.manager],
-    })
+      const payload = {
+        name: v.name.trim(),
+        ...(v.description.trim() ? { description: v.description.trim() } : {}),
+        status: v.status,
+        priority: v.priority,
+        ...(managerObj?.id ? { manager: managerObj.id } : {}),
+        ...(memberIds.length ? { members: memberIds } : {}),
+        ...(v.startDate ? { startDate: v.startDate } : {}),
+        ...(v.dueDate ? { dueDate: v.dueDate } : {}),
+      };
 
-    onClose()
-  }
+      const res = await api.post("/projects", payload);
+      onSave?.(res?.data || res);
+      onClose();
+    } catch (err) {
+      Swal.fire(
+        "Couldn't create project",
+        err.message || "Please check the fields and try again.",
+        "error"
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <form
-        onSubmit={handleSubmit}
-        className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
-      >
-        <h2 className="text-xl font-bold text-slate-900">Create Project</h2>
+    <FormModal
+      title="Create new project"
+      description="Fill in the details below. You can edit them later."
+      size="lg"
+      onClose={onClose}
+      onSubmit={submit}
+      submitLabel={submitting ? "Creating..." : "Create Project"}
+    >
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <TextField
+          label="Project name"
+          required
+          placeholder="e.g. Mobile App v2"
+          {...form.field("name")}
+        />
+        <SelectField
+          label="Project manager"
+          required
+          options={normalizedUsers.map((m) => m.name)}
+          {...form.field("manager")}
+        />
+        <DateField label="Start date" {...form.field("startDate")} />
+        <DateField
+          label="Due date"
+          required
+          min={form.values.startDate || todayISO()}
+          {...form.field("dueDate")}
+        />
+        <SelectField
+          label="Status"
+          options={["Active", "On Hold", "Completed"]}
+          {...form.field("status")}
+        />
+        <SelectField
+          label="Priority"
+          options={["Low", "Medium", "High", "Urgent"]}
+          {...form.field("priority")}
+        />
+        <TextAreaField
+          className="sm:col-span-2"
+          label="Description"
+          placeholder="What is this project about?"
+          {...form.field("description")}
+        />
+      </div>
 
-        <div className="mt-4 space-y-4">
-          <label className="block text-sm font-medium text-slate-700">
-            Project Name
-            <input
-              name="name"
-              value={form.name}
-              onChange={handleChange}
-              required
-              className={inputStyle}
-            />
-          </label>
-
-          <label className="block text-sm font-medium text-slate-700">
-            Description
-            <textarea
-              name="description"
-              value={form.description}
-              onChange={handleChange}
-              rows={3}
-              className={inputStyle}
-            />
-          </label>
-
-          <label className="block text-sm font-medium text-slate-700">
-            Status
-            <select
-              name="status"
-              value={form.status}
-              onChange={handleChange}
-              className={inputStyle}
+      <div>
+        <span className="mb-1.5 block text-sm font-semibold text-gray-900">
+          Team members
+        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          {selected.map((member) => (
+            <span
+              key={member.id}
+              className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-base-100 py-1 pl-1.5 pr-2.5 text-sm text-gray-800"
             >
-              <option>Active</option>
-              <option>On Hold</option>
-              <option>Completed</option>
-            </select>
-          </label>
+              <MemberAvatar name={member.name} />
+              {member.name}
+              <button
+                type="button"
+                aria-label={`Remove ${member.name}`}
+                onClick={() =>
+                  setSelectedIds((prev) => prev.filter((id) => id !== member.id))
+                }
+                className="cursor-pointer text-gray-500 transition-colors hover:text-red-500"
+              >
+                <FiX size={14} strokeWidth={3} />
+              </button>
+            </span>
+          ))}
 
-          <label className="block text-sm font-medium text-slate-700">
-            Manager
-            <input
-              name="manager"
-              value={form.manager}
-              onChange={handleChange}
-              required
-              className={inputStyle}
-            />
-          </label>
-
-          <label className="block text-sm font-medium text-slate-700">
-            Due Date
-            <input
-              type="date"
-              name="dueDate"
-              value={form.dueDate}
-              onChange={handleChange}
-              required
-              className={inputStyle}
-            />
-          </label>
+          {available.length > 0 && (
+            <button
+              type="button"
+              aria-expanded={showPicker}
+              onClick={() => setShowPicker((prev) => !prev)}
+              className="cursor-pointer rounded-full border border-brand-border bg-brand-soft px-3 py-1 text-sm font-medium text-brand-fg transition-colors hover:border-brand hover:bg-brand-soft-hover active:bg-brand-soft-hover"
+            >
+              + Add member
+            </button>
+          )}
         </div>
 
-        <div className="mt-6 flex justify-end gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
-          >
-            Save
-          </button>
-        </div>
-      </form>
-    </div>
-  )
+        {showPicker && available.length > 0 && (
+          <ul className="mt-2 max-h-44 overflow-y-auto rounded-lg border border-gray-200 bg-base-100 p-1">
+            {available.map((member) => (
+              <li key={member.id}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedIds((prev) => [...prev, member.id]);
+                    setShowPicker(false);
+                  }}
+                  className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-gray-900 transition-colors hover:bg-brand-soft hover:text-brand-fg"
+                >
+                  <MemberAvatar name={member.name} />
+                  {member.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </FormModal>
+  );
 }
 
-export default CreateProjectModal
+export default CreateProjectModal;

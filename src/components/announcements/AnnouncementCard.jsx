@@ -1,13 +1,14 @@
 const AnnouncementCard = ({ announcement, isSelected, onSelect }) => {
-  const { title, category, author, date, excerpt, isImportant, avatar } = announcement;
+  const { title, category, author, date, excerpt, isImportant, avatar } =
+    announcement;
 
   return (
     <div
       onClick={() => onSelect(announcement)}
       className={`cursor-pointer rounded-xl border p-4 transition-all duration-200 ${
         isSelected
-          ? 'border-indigo-600 bg-indigo-50/40 shadow-xs dark:border-indigo-500 dark:bg-indigo-950/30'
-          : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 dark:hover:bg-slate-800/60'
+          ? "border-indigo-600 bg-indigo-50/40 shadow-xs dark:border-indigo-500 dark:bg-indigo-950/30"
+          : "border-slate-200 bg-base-100 hover:border-slate-300 hover:bg-slate-50/60 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 dark:hover:bg-slate-800/60"
       }`}
     >
       <div className="flex items-start gap-3.5">

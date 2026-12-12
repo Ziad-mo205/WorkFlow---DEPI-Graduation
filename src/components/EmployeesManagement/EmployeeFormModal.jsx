@@ -34,8 +34,11 @@ const EmployeeFormModal = ({
   onDeactivate,
 }) => {
   const isEdit = mode === "edit" && Boolean(initialEmployee);
+<<<<<<< HEAD
   const existingId = initialEmployee?._id || initialEmployee?.id;
 
+=======
+>>>>>>> main
   const form = useForm({
     initialValues: {
       name: initialEmployee?.name ?? "",
@@ -55,11 +58,18 @@ const EmployeeFormModal = ({
   if (!isOpen) return null;
 
   const submit = form.handleSubmit((v) => {
+<<<<<<< HEAD
     const cleanName = v.name.trim();
     const initials = getInitials(cleanName);
     const payload = {
       id: existingId || createId(),
       name: cleanName,
+=======
+    const initials = getInitials(v.name);
+    onSave({
+      id: initialEmployee?.id || createId(),
+      name: v.name.trim(),
+>>>>>>> main
       email: v.email.trim(),
       jobTitle: v.jobTitle.trim() || "Team Member",
       department: v.department,

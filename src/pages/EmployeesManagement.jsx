@@ -147,7 +147,7 @@ const EmployeesMangement = ({
           list.map((item) => ({
             ...item,
             id: getEmployeeId(item),
-          }))
+          })),
         );
       }
     } catch {
@@ -180,7 +180,8 @@ const EmployeesMangement = ({
   const handleSaveEmployee = async (formPayload) => {
     try {
       const isEdit = formModalState.mode === "edit" && formModalState.employee;
-      const empId = getEmployeeId(formModalState.employee) || getEmployeeId(formPayload);
+      const empId =
+        getEmployeeId(formModalState.employee) || getEmployeeId(formPayload);
 
       const endpoint = isEdit ? `/users/${empId}` : "/users";
       const method = isEdit ? "PATCH" : "POST";
@@ -234,8 +235,8 @@ const EmployeesMangement = ({
       }
       setEmployees((prev) =>
         prev.map((emp) =>
-          getEmployeeId(emp) === targetId ? { ...emp, role: newRole } : emp
-        )
+          getEmployeeId(emp) === targetId ? { ...emp, role: newRole } : emp,
+        ),
       );
 
       Swal.fire({
@@ -280,8 +281,8 @@ const EmployeesMangement = ({
         }
         setEmployees((prev) =>
           prev.map((item) =>
-            getEmployeeId(item) === empId ? { ...item, status: "Inactive" } : item
-          )
+            getEmployeeId(item) === empId ? { ...item, status: "Inactive" } : item,
+          ),
         );
         Swal.fire({
           title: "Deactivated",
