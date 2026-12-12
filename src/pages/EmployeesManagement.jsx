@@ -1,107 +1,24 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FiPlus, FiSearch, FiX } from 'react-icons/fi';
 import Swal from 'sweetalert2';
+import { apiRequest } from '../api/client';
+import { useAuth } from '../context/AuthContext';
 import EmployeesTable from '../components/EmployeesManagement/EmployeesTable';
 import EmployeeFormModal from '../components/EmployeesManagement/EmployeeFormModal';
 import ChangeRoleModal from '../components/EmployeesManagement/ChangeRoleModal';
 
-const INITIAL_EMPLOYEES = [
-  {
-    id: 1,
-    name: 'Sara Mostafa',
-    avatar: { initials: 'SM', bgColor: 'bg-indigo-600' },
-    jobTitle: 'Frontend Developer',
-    department: 'Engineering',
-    email: 'sara.mostafa@nilesoft.com',
-    role: 'Employee',
-    status: 'Active',
-    phone: '+20 100 555 0142',
-    startDate: 'Mar 3, 2025',
-  },
-  {
-    id: 2,
-    name: 'Omar Khaled',
-    avatar: { initials: 'OK', bgColor: 'bg-sky-600' },
-    jobTitle: 'Project Manager',
-    department: 'Delivery',
-    email: 'omar.khaled@nilesoft.com',
-    role: 'Manager',
-    status: 'Active',
-    phone: '+20 100 555 0190',
-    startDate: 'Jan 12, 2025',
-  },
-  {
-    id: 3,
-    name: 'Ahmed Youssef',
-    avatar: { initials: 'AY', bgColor: 'bg-emerald-600' },
-    jobTitle: 'UI Designer',
-    department: 'Design',
-    email: 'ahmed.youssef@nilesoft.com',
-    role: 'Employee',
-    status: 'Active',
-    phone: '+20 100 555 0177',
-    startDate: 'Apr 1, 2025',
-  },
-  {
-    id: 4,
-    name: 'Mona Adel',
-    avatar: { initials: 'MA', bgColor: 'bg-pink-600' },
-    jobTitle: 'Backend Developer',
-    department: 'Engineering',
-    email: 'mona.adel@nilesoft.com',
-    role: 'Employee',
-    status: 'On Leave',
-    phone: '+20 100 555 0125',
-    startDate: 'Feb 18, 2025',
-  },
-  {
-    id: 5,
-    name: 'Laila Tarek',
-    avatar: { initials: 'LT', bgColor: 'bg-amber-600' },
-    jobTitle: 'QA Engineer',
-    department: 'Quality',
-    email: 'laila.tarek@nilesoft.com',
-    role: 'Employee',
-    status: 'Active',
-    phone: '+20 100 555 0161',
-    startDate: 'May 10, 2025',
-  },
-  {
-    id: 6,
-    name: 'Khaled Hany',
-    avatar: { initials: 'KH', bgColor: 'bg-slate-600' },
-    jobTitle: 'Business Analyst',
-    department: 'Delivery',
-    email: 'khaled.hany@nilesoft.com',
-    role: 'Employee',
-    status: 'Inactive',
-    phone: '+20 100 555 0133',
-    startDate: 'Dec 5, 2024',
-  },
-  {
-    id: 7,
-    name: 'Nour Hassan',
-    avatar: { initials: 'NH', bgColor: 'bg-violet-600' },
-    jobTitle: 'System Administrator',
-    department: 'IT',
-    email: 'nour.hassan@nilesoft.com',
-    role: 'Admin',
-    status: 'Active',
-    phone: '+20 100 555 0101',
-    startDate: 'Nov 1, 2024',
-  },
-];
+const getEmployeeId = (emp) => emp?._id || emp?.id;
 
-const EmployeesMangement = ({
-  currentUser = {
-    name: 'Nour Hassan',
-    role: 'Admin',
-    avatar: { initials: 'NH', bgColor: 'bg-violet-600' },
-  },
-}) => {
-  const isAdmin = currentUser.role === 'Admin';
+const EmployeesManagement = () => {
+  const { user: authUser } = useAuth();
+  const currentUser = authUser || {
+    name: 'User',
+    role: 'Employee',
+  };
+  const isAdmin = currentUser.role?.toLowerCase() === 'admin';
 
-  const [employees, setEmployees] = useState(INITIAL_EMPLOYEES);
+  const [employees, setEmployees] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [departmentFilter, setDepartmentFilter] = useState('All');
   const [roleFilter, setRoleFilter] = useState('All');
@@ -114,13 +31,36 @@ const EmployeesMangement = ({
   });
   const [roleModalEmployee, setRoleModalEmployee] = useState(null);
 
+  const fetchEmployees = async () => {
+    setLoading(true);
+    try {
+      const res = await apiRequest('/users');
+      const list = Array.isArray(res?.data)
+        ? res.data
+        : res?.data?.users || res?.data?.employees || [];
+      setEmployees(list);
+    } catch (error) {
+      Swal.fire({
+        title: 'Failed to load employees',
+        text: error.message || 'Could not fetch employees from server.',
+        icon: 'error',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchEmployees();
+  }, []);
+
   const filteredEmployees = employees.filter((emp) => {
     const q = searchQuery.trim().toLowerCase();
     const matchesSearch =
       !q ||
-      emp.name.toLowerCase().includes(q) ||
-      emp.email.toLowerCase().includes(q) ||
-      emp.jobTitle.toLowerCase().includes(q);
+      (emp.name || '').toLowerCase().includes(q) ||
+      (emp.email || '').toLowerCase().includes(q) ||
+      (emp.jobTitle || '').toLowerCase().includes(q);
 
     const matchesDept =
       departmentFilter === 'All' || emp.department === departmentFilter;
@@ -131,40 +71,86 @@ const EmployeesMangement = ({
     return matchesSearch && matchesDept && matchesRole && matchesStatus;
   });
 
-  const handleSaveEmployee = (savedEmp) => {
-    setEmployees((prev) => {
-      const exists = prev.some((e) => e.id === savedEmp.id);
-      if (exists) {
-        return prev.map((e) => (e.id === savedEmp.id ? savedEmp : e));
-      }
-      return [savedEmp, ...prev];
-    });
+  const handleSaveEmployee = async (formPayload) => {
+    try {
+      const isEdit = formModalState.mode === 'edit' && formModalState.employee;
+      const empId = getEmployeeId(formModalState.employee);
 
-    Swal.fire({
-      title: formModalState.mode === 'edit' ? 'Employee updated' : 'Employee added',
-      icon: 'success',
-      timer: 1300,
-      showConfirmButton: false,
-    });
+      const endpoint = isEdit ? `/users/${empId}` : '/users';
+      const method = isEdit ? 'PATCH' : 'POST';
+
+      const res = await apiRequest(endpoint, {
+        method,
+        body: formPayload,
+      });
+
+      const savedEmp = res?.data?.user || res?.data;
+
+      if (savedEmp && getEmployeeId(savedEmp)) {
+        const savedId = getEmployeeId(savedEmp);
+        setEmployees((prev) => {
+          const exists = prev.some((e) => getEmployeeId(e) === savedId);
+          if (exists) {
+            return prev.map((e) => (getEmployeeId(e) === savedId ? savedEmp : e));
+          }
+          return [savedEmp, ...prev];
+        });
+      } else {
+        await fetchEmployees();
+      }
+
+      setFormModalState({ isOpen: false, mode: 'add', employee: null });
+
+      Swal.fire({
+        title: isEdit ? 'Employee updated' : 'Employee added',
+        icon: 'success',
+        timer: 1300,
+        showConfirmButton: false,
+      });
+    } catch (error) {
+      Swal.fire({
+        title: 'Save failed',
+        text: error.message || 'Could not save employee.',
+        icon: 'error',
+      });
+    }
   };
 
-  const handleSaveRole = (employeeId, newRole) => {
-    setEmployees((prev) =>
-      prev.map((emp) =>
-        emp.id === employeeId ? { ...emp, role: newRole } : emp
-      )
-    );
+  const handleSaveRole = async (employeeId, newRole) => {
+    try {
+      const res = await apiRequest(`/users/${employeeId}/role`, {
+        method: 'PATCH',
+        body: { role: newRole },
+      });
 
-    Swal.fire({
-      title: 'Role updated',
-      text: `Role changed to ${newRole}.`,
-      icon: 'success',
-      timer: 1300,
-      showConfirmButton: false,
-    });
+      const updated = res?.data?.user || res?.data;
+      setEmployees((prev) =>
+        prev.map((emp) => {
+          if (getEmployeeId(emp) !== employeeId) return emp;
+          return updated ? { ...emp, ...updated } : { ...emp, role: newRole };
+        })
+      );
+
+      setRoleModalEmployee(null);
+
+      Swal.fire({
+        title: 'Role updated',
+        text: `Role changed to ${newRole}.`,
+        icon: 'success',
+        timer: 1300,
+        showConfirmButton: false,
+      });
+    } catch (error) {
+      Swal.fire({
+        title: 'Role update failed',
+        text: error.message || 'Could not update role.',
+        icon: 'error',
+      });
+    }
   };
 
   const handleDeactivateEmployee = (emp) => {
+    const empId = getEmployeeId(emp);
     Swal.fire({
       title: 'Deactivate employee?',
       text: `${emp.name} will be marked as Inactive.`,
@@ -175,19 +161,35 @@ const EmployeesMangement = ({
       confirmButtonText: 'Yes, deactivate',
       cancelButtonText: 'Cancel',
       reverseButtons: true,
-    }).then((result) => {
+    }).then(async (result) => {
       if (result.isConfirmed) {
-        setEmployees((prev) =>
-          prev.map((item) =>
-            item.id === emp.id ? { ...item, status: 'Inactive' } : item
-          )
-        );
-        Swal.fire({
-          title: 'Deactivated',
-          icon: 'success',
-          timer: 1200,
-          showConfirmButton: false,
-        });
+        try {
+          await apiRequest(`/users/${empId}`, {
+            method: 'PATCH',
+            body: { status: 'Inactive' },
+          });
+
+          setEmployees((prev) =>
+            prev.map((item) =>
+              getEmployeeId(item) === empId
+                ? { ...item, status: 'Inactive' }
+                : item
+            )
+          );
+
+          Swal.fire({
+            title: 'Deactivated',
+            icon: 'success',
+            timer: 1200,
+            showConfirmButton: false,
+          });
+        } catch (error) {
+          Swal.fire({
+            title: 'Deactivation failed',
+            text: error.message || 'Could not deactivate employee.',
+            icon: 'error',
+          });
+        }
       }
     });
   };
@@ -291,8 +293,12 @@ const EmployeesMangement = ({
           </div>
         </div>
 
-        {/* Table or Empty Search Results */}
-        {filteredEmployees.length > 0 ? (
+        {/* Table / Loading / Empty State */}
+        {loading ? (
+          <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500 shadow-xs dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+            Loading employees...
+          </div>
+        ) : filteredEmployees.length > 0 ? (
           <EmployeesTable
             employees={filteredEmployees}
             isAdmin={isAdmin}
@@ -336,7 +342,7 @@ const EmployeesMangement = ({
 
         {/* Add / Edit Modal */}
         <EmployeeFormModal
-          key={`${formModalState.mode}-${formModalState.employee?.id || 'new'}-${formModalState.isOpen}`}
+          key={`${formModalState.mode}-${getEmployeeId(formModalState.employee) || 'new'}-${formModalState.isOpen}`}
           isOpen={formModalState.isOpen}
           mode={formModalState.mode}
           initialEmployee={formModalState.employee}
@@ -349,7 +355,11 @@ const EmployeesMangement = ({
 
         {/* Change Role Modal */}
         <ChangeRoleModal
-          key={roleModalEmployee ? `role-${roleModalEmployee.id}` : 'role-closed'}
+          key={
+            roleModalEmployee
+              ? `role-${getEmployeeId(roleModalEmployee)}`
+              : 'role-closed'
+          }
           employee={roleModalEmployee}
           onClose={() => setRoleModalEmployee(null)}
           onSaveRole={handleSaveRole}
@@ -359,4 +369,4 @@ const EmployeesMangement = ({
   );
 };
 
-export default EmployeesMangement;
+export default EmployeesManagement;

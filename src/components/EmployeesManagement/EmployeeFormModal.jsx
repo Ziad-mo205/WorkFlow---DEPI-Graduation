@@ -20,6 +20,22 @@ const getInitials = (fullName = '') => {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 };
 
+const formatLocalDateInput = (dateObj) => {
+  const year = dateObj.getFullYear();
+  const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+  const day = String(dateObj.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
+const toDateInputValue = (value) => {
+  if (!value) return formatLocalDateInput(new Date());
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) {
+    return formatLocalDateInput(new Date());
+  }
+  return formatLocalDateInput(parsed);
+};
+
 const EmployeeFormModal = ({
   isOpen,
   mode = 'add', // 'add' | 'edit'
@@ -38,7 +54,7 @@ const EmployeeFormModal = ({
   const [status, setStatus] = useState(initialEmployee?.status || 'Active');
   const [phone, setPhone] = useState(initialEmployee?.phone || '+20 100 555 0142');
   const [startDate, setStartDate] = useState(
-    initialEmployee?.startDate || 'Nov 15, 2026'
+    toDateInputValue(initialEmployee?.startDate)
   );
 
   if (!isOpen) return null;
@@ -53,8 +69,12 @@ const EmployeeFormModal = ({
     e.preventDefault();
     if (!fullName.trim() || !email.trim()) return;
 
-    onSave({
-      id: initialEmployee?.id || Date.now(),
+    const parsedDate = startDate ? new Date(`${startDate}T00:00:00`) : new Date();
+    const validDate = Number.isNaN(parsedDate.getTime())
+      ? new Date()
+      : parsedDate;
+
+    const payload = {
       name: fullName.trim(),
       email: email.trim(),
       jobTitle: jobTitle.trim() || 'Team Member',
@@ -62,12 +82,18 @@ const EmployeeFormModal = ({
       role,
       status,
       phone: phone.trim(),
-      startDate: startDate.trim(),
+      startDate: formatLocalDateInput(validDate),
       avatar: {
         initials,
         bgColor,
       },
-    });
+    };
+
+    if (isEdit && (initialEmployee?._id || initialEmployee?.id)) {
+      payload.id = initialEmployee._id || initialEmployee.id;
+    }
+
+    onSave(payload);
     onClose();
   };
 
@@ -211,10 +237,9 @@ const EmployeeFormModal = ({
                   Start date
                 </label>
                 <input
-                  type="text"
+                  type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  placeholder="Nov 15, 2026"
                   className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus:border-indigo-500"
                 />
               </div>
@@ -240,10 +265,9 @@ const EmployeeFormModal = ({
                     Start date
                   </label>
                   <input
-                    type="text"
+                    type="date"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
-                    placeholder="Mar 3, 2025"
                     className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus:border-indigo-500"
                   />
                 </div>

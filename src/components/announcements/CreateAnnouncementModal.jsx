@@ -9,11 +9,33 @@ import {
   FiUploadCloud,
 } from 'react-icons/fi';
 
-const CreateAnnouncementModal = ({ isOpen, onClose, onSave, initialData, currentUser }) => {
+const mapDepartmentToAudience = (department) => {
+  if (!department || department === 'All') return 'All employees';
+  return department;
+};
+
+const mapAudienceToDepartment = (audience) => {
+  if (!audience || audience === 'All employees' || audience === 'HR') {
+    return 'All';
+  }
+  return audience;
+};
+
+const CreateAnnouncementModal = ({
+  isOpen,
+  onClose,
+  onSave,
+  initialData,
+  currentUser,
+}) => {
   const [title, setTitle] = useState(initialData?.title || '');
-  const [audience, setAudience] = useState(initialData?.audience || 'All employees');
+  const [audience, setAudience] = useState(
+    initialData?.audience || mapDepartmentToAudience(initialData?.department)
+  );
   const [content, setContent] = useState(initialData?.content || '');
-  const [isImportant, setIsImportant] = useState(Boolean(initialData?.isImportant));
+  const [isImportant, setIsImportant] = useState(
+    Boolean(initialData?.isImportant)
+  );
   const [fileName, setFileName] = useState(initialData?.attachment || '');
 
   if (!isOpen) return null;
@@ -21,21 +43,30 @@ const CreateAnnouncementModal = ({ isOpen, onClose, onSave, initialData, current
   const handleSubmit = (status = 'published') => {
     if (!title.trim() || !content.trim()) return;
 
+    const cleanTitle = title.trim();
+    const cleanContent = content.trim();
+    const department = mapAudienceToDepartment(audience);
+
     onSave({
-      id: initialData?.id || Date.now(),
-      title: title.trim(),
+      id: initialData?._id || initialData?.id,
+      _id: initialData?._id || initialData?.id,
+      title: cleanTitle,
+      department,
       audience,
       category: audience === 'All employees' ? 'HR' : audience,
-      author: currentUser?.name || 'Nour Hassan',
-      avatar: currentUser?.avatar || { initials: 'NH', bgColor: 'bg-indigo-600' },
+      author: initialData?.author || currentUser?.name || 'Nour Hassan',
+      avatar:
+        initialData?.avatar ||
+        currentUser?.avatar || { initials: 'NH', bgColor: 'bg-indigo-600' },
       date: 'Today',
       fullDate: new Date().toLocaleDateString('en-US', {
         month: 'short',
         day: 'numeric',
         year: 'numeric',
       }),
-      excerpt: content.trim().slice(0, 110) + (content.length > 110 ? '...' : ''),
-      content: content.trim(),
+      excerpt:
+        cleanContent.slice(0, 110) + (cleanContent.length > 110 ? '...' : ''),
+      content: cleanContent,
       isImportant,
       attachment: fileName,
       status,
@@ -227,7 +258,7 @@ const CreateAnnouncementModal = ({ isOpen, onClose, onSave, initialData, current
           </button>
           <button
             type="button"
-            onClick={() => handleSubmit('draft')}
+            onClick={() => handleSubmit('published')}
             className="cursor-pointer rounded-xl border border-slate-200 bg-slate-100 px-4 py-2 text-xs font-medium text-slate-800 transition hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
             Save Draft

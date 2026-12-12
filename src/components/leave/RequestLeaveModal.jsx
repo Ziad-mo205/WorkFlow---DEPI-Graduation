@@ -1,42 +1,61 @@
 import { useState } from 'react';
 import { FiX, FiUpload } from 'react-icons/fi';
 
-const LEAVE_BALANCES = {
-  'Annual leave': { remaining: 14, total: 21, workingDays: 6 },
-  'Sick leave': { remaining: 8, total: 10, workingDays: 2 },
-  'Emergency': { remaining: 2, total: 3, workingDays: 1 },
+const LEAVE_TYPES = [
+  { value: 'Annual', label: 'Annual leave', remaining: 14, total: 21, workingDays: 6 },
+  { value: 'Sick', label: 'Sick leave', remaining: 8, total: 10, workingDays: 2 },
+  { value: 'Emergency', label: 'Emergency', remaining: 2, total: 3, workingDays: 1 },
+  { value: 'Unpaid', label: 'Unpaid leave', remaining: 30, total: 30, workingDays: 1 },
+];
+
+const toDateInputValue = (dateObj = new Date()) => {
+  const year = dateObj.getFullYear();
+  const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+  const day = String(dateObj.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 };
 
-const RequestLeaveModal = ({ isOpen, onClose, onSubmitRequest, currentUser }) => {
-  const [leaveType, setLeaveType] = useState('Annual leave');
-  const [datesRange, setDatesRange] = useState('Nov 22 - Nov 29');
+const RequestLeaveModal = ({ isOpen, onClose, onSubmitRequest }) => {
+  const todayStr = toDateInputValue(new Date());
+  const [type, setType] = useState('Annual');
+  const [startDate, setStartDate] = useState(todayStr);
+  const [endDate, setEndDate] = useState(todayStr);
   const [reason, setReason] = useState('');
   const [attachmentName, setAttachmentName] = useState('');
 
   if (!isOpen) return null;
 
-  const currentBalance = LEAVE_BALANCES[leaveType] || LEAVE_BALANCES['Annual leave'];
-  const remainingAfter = Math.max(0, currentBalance.remaining - currentBalance.workingDays);
+  const currentTypeMeta =
+    LEAVE_TYPES.find((item) => item.value === type) || LEAVE_TYPES[0];
 
-  const [startDate = 'Nov 22', endDate = 'Nov 29'] = datesRange
-    .split('-')
-    .map((part) => part.trim());
+  const startObj = startDate ? new Date(`${startDate}T00:00:00`) : null;
+  const endObj = endDate ? new Date(`${endDate}T00:00:00`) : null;
+  const validRange =
+    startObj &&
+    endObj &&
+    !Number.isNaN(startObj.getTime()) &&
+    !Number.isNaN(endObj.getTime()) &&
+    endObj >= startObj;
+
+  const calculatedDays = validRange
+    ? Math.floor((endObj - startObj) / (1000 * 60 * 60 * 24)) + 1
+    : 0;
+
+  const remainingAfter =
+    type === 'Unpaid'
+      ? currentTypeMeta.remaining
+      : Math.max(0, currentTypeMeta.remaining - calculatedDays);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!reason.trim()) return;
+    if (!reason.trim() || !validRange) return;
 
     onSubmitRequest({
-      id: Date.now(),
-      employee: currentUser?.name || 'Sara Mostafa',
-      avatar: currentUser?.avatar || { initials: 'SM', bgColor: 'bg-indigo-600' },
-      leaveType,
+      type,
       startDate,
       endDate,
-      submitted: 'Nov 18',
-      status: 'Pending',
       reason: reason.trim(),
-      attachment: attachmentName,
+      attachmentName,
     });
 
     setReason('');
@@ -73,31 +92,61 @@ const RequestLeaveModal = ({ isOpen, onClose, onSubmitRequest, currentUser }) =>
               Leave type
             </label>
             <select
-              value={leaveType}
-              onChange={(e) => setLeaveType(e.target.value)}
+              value={type}
+              onChange={(e) => setType(e.target.value)}
               className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus:border-indigo-500"
             >
-              <option value="Annual leave">Annual leave</option>
-              <option value="Sick leave">Sick leave</option>
-              <option value="Emergency">Emergency</option>
+              {LEAVE_TYPES.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {item.label}
+                </option>
+              ))}
             </select>
           </div>
 
           {/* Dates */}
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
-              Dates
-            </label>
-            <input
-              type="text"
-              value={datesRange}
-              onChange={(e) => setDatesRange(e.target.value)}
-              placeholder="Nov 22 - Nov 29"
-              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus:border-indigo-500"
-            />
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  Start date
+                </label>
+                <input
+                  type="date"
+                  required
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus:border-indigo-500"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  End date
+                </label>
+                <input
+                  type="date"
+                  required
+                  min={startDate}
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus:border-indigo-500"
+                />
+              </div>
+            </div>
+
+            {!validRange && (
+              <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">
+                End date must be on or after start date.
+              </p>
+            )}
+
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600 dark:bg-slate-800/60 dark:text-slate-300">
               <span>
-                Total: <strong className="text-slate-900 dark:text-white">{currentBalance.workingDays} working days</strong>
+                Total:{' '}
+                <strong className="text-slate-900 dark:text-white">
+                  {calculatedDays} {calculatedDays === 1 ? 'day' : 'days'}
+                </strong>
               </span>
               <span>
                 Remaining after request:{' '}
@@ -139,7 +188,9 @@ const RequestLeaveModal = ({ isOpen, onClose, onSubmitRequest, currentUser }) =>
               <input
                 type="file"
                 className="hidden"
-                onChange={(e) => setAttachmentName(e.target.files?.[0]?.name || '')}
+                onChange={(e) =>
+                  setAttachmentName(e.target.files?.[0]?.name || '')
+                }
               />
             </label>
           </div>
@@ -155,7 +206,8 @@ const RequestLeaveModal = ({ isOpen, onClose, onSubmitRequest, currentUser }) =>
             </button>
             <button
               type="submit"
-              className="cursor-pointer rounded-xl bg-indigo-600 px-5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700"
+              disabled={!validRange}
+              className="cursor-pointer rounded-xl bg-indigo-600 px-5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Submit request
             </button>

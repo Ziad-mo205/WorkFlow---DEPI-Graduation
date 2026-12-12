@@ -1,24 +1,34 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { FiCheck, FiEye, FiEyeOff } from "react-icons/fi";
 import logo from "../assets/Logo.jpeg";
 
 function LogIn() {
-  const { login, message, setMessage } = useAuth();
+  const navigate = useNavigate();
+  const { login, message, setMessage, loading } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
-  function handleSubmit(event) {
-    event.preventDefault();
-    login();
+  async function handleSubmit(event) {
+  event.preventDefault();
+  const res = await login(email, password);
+  if (res.ok) {
+    const role = res.user?.role?.toLowerCase();
+    if (role === "admin") {
+      navigate("/admin-dashboard", { replace: true });
+    } else if (role === "manager") {
+      navigate("/manager-dashboard", { replace: true });
+    } else {
+      navigate("/employee-dashboard", { replace: true });
+    }
   }
+}
 
   function handleForgotPassword() {
     setMessage("Password reset is not available yet. Please contact your administrator.");
   }
-
   return (
   <main className="min-h-screen bg-gray-50 text-gray-900 lg:flex lg:bg-white">
     {/* Left side */}

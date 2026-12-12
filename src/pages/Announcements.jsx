@@ -1,53 +1,169 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { FiPlus } from 'react-icons/fi';
+import Swal from 'sweetalert2';
 import AnnouncementCard from '../components/announcements/AnnouncementCard';
 import AnnouncementDetails from '../components/announcements/AnnouncementDetails';
 import CreateAnnouncementModal from '../components/announcements/CreateAnnouncementModal';
+import client from '../api/client';
 
-const INITIAL_ANNOUNCEMENTS = [
-  {
-    id: 1,
-    title: 'Office closed for National Day',
-    category: 'HR',
-    author: 'Nour Hassan',
-    avatar: { initials: 'NH', bgColor: 'bg-indigo-600' },
-    date: 'Nov 8',
-    fullDate: 'Nov 8, 2026',
-    isImportant: true,
-    excerpt:
-      'The office will be closed on Dec 6 and reopen the following day. Remote work is optional.',
-    content:
-      'Dear team, the office will be closed on Sunday, Dec 6 for National Day and reopen on Monday.\nPlease make sure deadlines falling on that date are reassigned.',
-  },
-  {
-    id: 2,
-    title: 'Q4 planning kickoff meeting',
-    category: 'Management',
-    author: 'Omar Khaled',
-    avatar: { initials: 'AY', bgColor: 'bg-emerald-500' },
-    date: 'Nov 6',
-    fullDate: 'Nov 6, 2026',
-    isImportant: false,
-    excerpt:
-      'Join us Sunday at 10:00 to review quarterly goals and project priorities.',
-    content:
-      'Join us Sunday at 10:00 in the main meeting room (or via Google Meet) to review quarterly goals, sprint velocity, and upcoming project priorities for Q4.',
-  },
-  {
-    id: 3,
-    title: 'New leave request process',
-    category: 'HR',
-    author: 'Nour Hassan',
-    avatar: { initials: 'MA', bgColor: 'bg-pink-500' },
-    date: 'Oct 20',
-    fullDate: 'Oct 20, 2026',
-    isImportant: false,
-    excerpt:
-      'Leave requests are now submitted directly through WorkFlow and approved by your manager.',
-    content:
-      'Leave requests are now submitted directly through WorkFlow and approved by your manager. You can track your annual, sick, and emergency balances from the My Leave Requests tab.',
-  },
+const CANDIDATE_BASES = ['/announcements', '/api/announcements'];
+
+const AVATAR_COLORS = [
+  'bg-indigo-600',
+  'bg-emerald-500',
+  'bg-pink-500',
+  'bg-amber-500',
+  'bg-sky-500',
 ];
+
+const getInitials = (name = '') => {
+  const parts = String(name).trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'AN';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+};
+
+const formatShortDate = (value) => {
+  if (!value) return 'Today';
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return String(value);
+  return parsed.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+  });
+};
+
+const formatFullDate = (value) => {
+  if (!value) {
+    return new Date().toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+  }
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return String(value);
+  return parsed.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+};
+
+const normalizeAnnouncement = (item) => {
+  const id = item._id || item.id;
+  const authorObj =
+    typeof item.author === 'object' && item.author !== null ? item.author : null;
+  const authorName = authorObj?.name || item.author || 'Admin';
+  const initials =
+    authorObj?.avatar?.initials ||
+    item.avatar?.initials ||
+    getInitials(authorName);
+  const bgColor =
+    authorObj?.avatar?.bgColor ||
+    item.avatar?.bgColor ||
+    AVATAR_COLORS[initials.charCodeAt(0) % AVATAR_COLORS.length];
+
+  const department = item.department || 'All';
+  const audience =
+    item.audience || (department === 'All' ? 'All employees' : department);
+  const textContent = item.content || '';
+
+  return {
+    ...item,
+    id,
+    _id: id,
+    title: item.title || '',
+    department,
+    audience,
+    category: item.category || (department === 'All' ? 'HR' : department),
+    author: authorName,
+    avatar: { initials, bgColor },
+    date: formatShortDate(item.createdAt || item.date),
+    fullDate: formatFullDate(item.createdAt || item.fullDate),
+    isImportant: Boolean(item.isImportant),
+    excerpt:
+      item.excerpt ||
+      textContent.slice(0, 110) + (textContent.length > 110 ? '...' : ''),
+    content: textContent,
+  };
+};
+
+const extractAnnouncementsArray = (resData) => {
+  if (Array.isArray(resData?.data)) return resData.data;
+  if (Array.isArray(resData?.data?.items)) return resData.data.items;
+  if (Array.isArray(resData?.data?.announcements)) {
+    return resData.data.announcements;
+  }
+  if (Array.isArray(resData)) return resData;
+  return [];
+};
+
+const extractErrorMessage = (err, fallback) =>
+  err?.response?.data?.errors?.[0]?.message ||
+  err?.response?.data?.message ||
+  err?.message ||
+  fallback;
+
+const buildUrlWithParams = (baseUrl, suffix = '', params) => {
+  const cleanBase = baseUrl.replace(/\/+$/, '');
+  const cleanSuffix = suffix ? `/${String(suffix).replace(/^\/+/, '')}` : '';
+  const queryString = params
+    ? `?${new URLSearchParams(
+        Object.entries(params).filter(([, v]) => v !== undefined && v !== null)
+      ).toString()}`
+    : '';
+  return `${cleanBase}${cleanSuffix}${queryString}`;
+};
+
+const invokeClient = async (fullUrl, { method = 'GET', body, params } = {}) => {
+  if (typeof client === 'function') {
+    const res = await client(fullUrl, {
+      method,
+      ...(body !== undefined ? { body } : {}),
+    });
+    return res?.data !== undefined ? res : { data: res };
+  }
+
+  const lowerMethod = method.toLowerCase();
+  if (typeof client?.[lowerMethod] === 'function') {
+    if (lowerMethod === 'get' || lowerMethod === 'delete') {
+      return client[lowerMethod](fullUrl, { params });
+    }
+    return client[lowerMethod](fullUrl, body);
+  }
+
+  throw new Error('Unsupported API client export in src/api/client');
+};
+
+const isNotFoundError = (err) => {
+  const status = err?.response?.status || err?.status;
+  const msg = String(
+    err?.response?.data?.message || err?.message || ''
+  ).toLowerCase();
+  return status === 404 || msg.includes('not found');
+};
+
+const requestAnnouncementsApi = async ({
+  suffix = '',
+  method = 'GET',
+  body,
+  params,
+} = {}) => {
+  let lastError = null;
+  for (const base of CANDIDATE_BASES) {
+    const fullUrl = buildUrlWithParams(base, suffix, params);
+    try {
+      return await invokeClient(fullUrl, { method, body, params });
+    } catch (err) {
+      lastError = err;
+      if (!isNotFoundError(err)) {
+        throw err;
+      }
+    }
+  }
+  throw lastError;
+};
 
 const Announcements = ({
   currentUser = {
@@ -56,13 +172,50 @@ const Announcements = ({
     avatar: { initials: 'NH', bgColor: 'bg-indigo-600' },
   },
 }) => {
-  const [announcements, setAnnouncements] = useState(INITIAL_ANNOUNCEMENTS);
-  const [selectedId, setSelectedId] = useState(INITIAL_ANNOUNCEMENTS[0]?.id || null);
+  const [announcements, setAnnouncements] = useState([]);
+  const [selectedId, setSelectedId] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [mobileShowDetails, setMobileShowDetails] = useState(false);
 
-  const canCreate = currentUser.role === 'Admin' || currentUser.role === 'Manager';
+  const canCreate =
+    currentUser?.role === 'Admin' || currentUser?.role === 'Manager';
+
+  const fetchAnnouncements = useCallback(async (preferredId = null) => {
+    setLoading(true);
+    try {
+      const response = await requestAnnouncementsApi({
+        params: { limit: 100 },
+      });
+      const list = extractAnnouncementsArray(response.data).map(
+        normalizeAnnouncement
+      );
+      setAnnouncements(list);
+      setSelectedId((prev) => {
+        if (preferredId && list.some((i) => i.id === preferredId)) {
+          return preferredId;
+        }
+        if (prev && list.some((i) => i.id === prev)) {
+          return prev;
+        }
+        return list[0]?.id || null;
+      });
+    } catch (err) {
+      Swal.fire({
+        title: 'Failed to load announcements',
+        text: extractErrorMessage(err, 'Could not fetch announcements.'),
+        icon: 'error',
+      });
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchAnnouncements();
+  }, [fetchAnnouncements]);
+
   const selectedAnnouncement =
     announcements.find((item) => item.id === selectedId) || null;
 
@@ -71,30 +224,78 @@ const Announcements = ({
     setMobileShowDetails(true);
   };
 
-  const handleSaveAnnouncement = (savedItem) => {
-    setAnnouncements((prev) => {
-      const exists = prev.some((item) => item.id === savedItem.id);
-      const updated = exists
-        ? prev.map((item) => (item.id === savedItem.id ? savedItem : item))
-        : [savedItem, ...prev];
+  const handleSaveAnnouncement = async (formPayload) => {
+    const targetId =
+      formPayload._id || formPayload.id || editingItem?._id || editingItem?.id;
+    const payload = {
+      title: formPayload.title,
+      content: formPayload.content,
+      isImportant: Boolean(formPayload.isImportant),
+      department: formPayload.department || 'All',
+    };
 
-      return [...updated].sort(
-        (a, b) => Number(b.isImportant) - Number(a.isImportant)
-      );
-    });
-    setSelectedId(savedItem.id);
-    setEditingItem(null);
+    try {
+      let savedId = targetId;
+      if (targetId) {
+        const res = await requestAnnouncementsApi({
+          suffix: targetId,
+          method: 'PATCH',
+          body: payload,
+        });
+        const updated = normalizeAnnouncement(res.data?.data || res.data || {});
+        savedId = updated.id || targetId;
+      } else {
+        const res = await requestAnnouncementsApi({
+          method: 'POST',
+          body: payload,
+        });
+        const created = normalizeAnnouncement(res.data?.data || res.data || {});
+        savedId = created.id || null;
+      }
+
+      setEditingItem(null);
+      await fetchAnnouncements(savedId);
+      Swal.fire({
+        title: targetId ? 'Announcement updated' : 'Announcement published',
+        icon: 'success',
+        timer: 1300,
+        showConfirmButton: false,
+      });
+    } catch (err) {
+      Swal.fire({
+        title: 'Save failed',
+        text: extractErrorMessage(err, 'Could not save announcement.'),
+        icon: 'error',
+      });
+    }
   };
 
-  const handleDeleteAnnouncement = (id) => {
-    setAnnouncements((prev) => {
-      const filtered = prev.filter((item) => item.id !== id);
-      if (selectedId === id) {
-        setSelectedId(filtered[0]?.id || null);
+  const handleDeleteAnnouncement = async (id) => {
+    const targetId = id?._id || id?.id || id;
+    if (!targetId) return;
+
+    try {
+      await requestAnnouncementsApi({
+        suffix: targetId,
+        method: 'DELETE',
+      });
+      if (selectedId === targetId) {
         setMobileShowDetails(false);
       }
-      return filtered;
-    });
+      await fetchAnnouncements(selectedId === targetId ? null : selectedId);
+      Swal.fire({
+        title: 'Announcement deleted',
+        icon: 'success',
+        timer: 1200,
+        showConfirmButton: false,
+      });
+    } catch (err) {
+      Swal.fire({
+        title: 'Delete failed',
+        text: extractErrorMessage(err, 'Could not delete announcement.'),
+        icon: 'error',
+      });
+    }
   };
 
   const handleOpenCreate = () => {
@@ -133,38 +334,48 @@ const Announcements = ({
       </div>
 
       {/* Master-Detail Split Layout */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Left List */}
-        <div
-          className={`space-y-3 lg:col-span-5 ${
-            mobileShowDetails ? 'hidden lg:block' : 'block'
-          }`}
-        >
-          {announcements.map((item) => (
-            <AnnouncementCard
-              key={item.id}
-              announcement={item}
-              isSelected={item.id === selectedId}
-              onSelect={handleSelect}
-            />
-          ))}
+      {loading ? (
+        <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+          Loading announcements...
         </div>
+      ) : announcements.length === 0 ? (
+        <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+          No announcements yet.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          {/* Left List */}
+          <div
+            className={`space-y-3 lg:col-span-5 ${
+              mobileShowDetails ? 'hidden lg:block' : 'block'
+            }`}
+          >
+            {announcements.map((item) => (
+              <AnnouncementCard
+                key={item.id}
+                announcement={item}
+                isSelected={item.id === selectedId}
+                onSelect={handleSelect}
+              />
+            ))}
+          </div>
 
-        {/* Right Detail Panel */}
-        <div
-          className={`lg:col-span-7 ${
-            mobileShowDetails ? 'block' : 'hidden lg:block'
-          }`}
-        >
-          <AnnouncementDetails
-            announcement={selectedAnnouncement}
-            userRole={currentUser.role}
-            onBack={() => setMobileShowDetails(false)}
-            onEdit={handleOpenEdit}
-            onDelete={handleDeleteAnnouncement}
-          />
+          {/* Right Detail Panel */}
+          <div
+            className={`lg:col-span-7 ${
+              mobileShowDetails ? 'block' : 'hidden lg:block'
+            }`}
+          >
+            <AnnouncementDetails
+              announcement={selectedAnnouncement}
+              userRole={currentUser?.role}
+              onBack={() => setMobileShowDetails(false)}
+              onEdit={handleOpenEdit}
+              onDelete={handleDeleteAnnouncement}
+            />
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Create / Edit Modal */}
       <CreateAnnouncementModal
