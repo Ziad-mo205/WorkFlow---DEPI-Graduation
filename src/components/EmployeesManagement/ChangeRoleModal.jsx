@@ -24,13 +24,22 @@ const ChangeRoleModal = ({ employee, onClose, onSaveRole }) => {
   const [selectedRole, setSelectedRole] = useState(
     employee?.role || "Employee",
   );
+  const [isSaving, setIsSaving] = useState(false);
 
   if (!employee) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    onSaveRole(employee.id, selectedRole);
-    onClose();
+    if (isSaving) return;
+    setIsSaving(true);
+    try {
+      const ok = await onSaveRole(employee._id || employee.id, selectedRole);
+      if (ok !== false) {
+        onClose();
+      }
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -97,6 +106,7 @@ const ChangeRoleModal = ({ employee, onClose, onSaveRole }) => {
           <div className="flex items-center justify-end gap-2.5 pt-2">
             <button
               type="button"
+              disabled={isSaving}
               onClick={onClose}
               className="cursor-pointer rounded-xl border border-slate-200 px-4 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
             >
@@ -104,9 +114,10 @@ const ChangeRoleModal = ({ employee, onClose, onSaveRole }) => {
             </button>
             <button
               type="submit"
+              disabled={isSaving}
               className="cursor-pointer rounded-xl bg-indigo-600 px-5 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700"
             >
-              Save role
+              {isSaving ? "Saving..." : "Save role"}
             </button>
           </div>
         </form>

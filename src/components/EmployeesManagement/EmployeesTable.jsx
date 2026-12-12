@@ -15,6 +15,13 @@ const ROLE_BADGE = {
   Employee: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
 };
 
+const getFallbackInitials = (name = "") => {
+  const parts = String(name).trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "EM";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+};
+
 const EmployeesTable = ({
   employees,
   isAdmin,
@@ -40,168 +47,182 @@ const EmployeesTable = ({
           </thead>
 
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-            {employees.map((emp) => (
-              <tr
-                key={emp.id}
-                className="transition hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
-              >
-                <td className="px-5 py-4">
-                  <div className="flex items-center gap-3">
-                    <span
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${emp.avatar.bgColor}`}
-                    >
-                      {emp.avatar.initials}
-                    </span>
-                    <span className="font-semibold text-slate-900 dark:text-white">
-                      {emp.name}
-                    </span>
-                  </div>
-                </td>
+            {employees.map((emp) => {
+              const rowKey = emp._id || emp.id || emp.email;
+              const initials =
+                emp.avatar?.initials || getFallbackInitials(emp.name);
+              const bgColor = emp.avatar?.bgColor || "bg-indigo-600";
 
-                <td className="px-5 py-4 text-slate-600 dark:text-slate-300">
-                  {emp.jobTitle}
-                </td>
-                <td className="px-5 py-4 text-slate-600 dark:text-slate-300">
-                  {emp.department}
-                </td>
-                <td className="px-5 py-4 text-slate-500 dark:text-slate-400">
-                  {emp.email}
-                </td>
-                <td className="px-5 py-4">
-                  {isAdmin ? (
-                    <button
-                      type="button"
-                      onClick={() => onOpenChangeRole(emp)}
-                      className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium transition hover:opacity-85 ${
-                        ROLE_BADGE[emp.role] || ROLE_BADGE.Employee
-                      }`}
-                    >
-                      {emp.role}
-                    </button>
-                  ) : (
-                    <span
-                      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
-                        ROLE_BADGE[emp.role] || ROLE_BADGE.Employee
-                      }`}
-                    >
-                      {emp.role}
-                    </span>
-                  )}
-                </td>
-                <td className="px-5 py-4">
-                  <span
-                    className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
-                      STATUS_BADGE[emp.status] || STATUS_BADGE.Active
-                    }`}
-                  >
-                    {emp.status}
-                  </span>
-                </td>
-
-                {isAdmin && (
-                  <td className="px-5 py-4 text-right">
-                    <div className="inline-flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => onEdit(emp)}
-                        title="Edit employee"
-                        className="cursor-pointer rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-indigo-600 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-indigo-400"
+              return (
+                <tr
+                  key={rowKey}
+                  className="transition hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
+                >
+                  <td className="px-5 py-4">
+                    <div className="flex items-center gap-3">
+                      <span
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${bgColor}`}
                       >
-                        <FiEdit2 className="h-4 w-4" />
-                      </button>
+                        {initials}
+                      </span>
+                      <span className="font-semibold text-slate-900 dark:text-white">
+                        {emp.name}
+                      </span>
+                    </div>
+                  </td>
+
+                  <td className="px-5 py-4 text-slate-600 dark:text-slate-300">
+                    {emp.jobTitle}
+                  </td>
+                  <td className="px-5 py-4 text-slate-600 dark:text-slate-300">
+                    {emp.department}
+                  </td>
+                  <td className="px-5 py-4 text-slate-500 dark:text-slate-400">
+                    {emp.email}
+                  </td>
+                  <td className="px-5 py-4">
+                    {isAdmin ? (
                       <button
                         type="button"
                         onClick={() => onOpenChangeRole(emp)}
-                        title="Change role"
-                        className="cursor-pointer rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-indigo-600 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-indigo-400"
+                        className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium transition hover:opacity-85 ${
+                          ROLE_BADGE[emp.role] || ROLE_BADGE.Employee
+                        }`}
                       >
-                        <FiShield className="h-4 w-4" />
+                        {emp.role}
                       </button>
-                      {emp.status !== "Inactive" && (
+                    ) : (
+                      <span
+                        className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
+                          ROLE_BADGE[emp.role] || ROLE_BADGE.Employee
+                        }`}
+                      >
+                        {emp.role}
+                      </span>
+                    )}
+                  </td>
+                  <td className="px-5 py-4">
+                    <span
+                      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
+                        STATUS_BADGE[emp.status] || STATUS_BADGE.Active
+                      }`}
+                    >
+                      {emp.status}
+                    </span>
+                  </td>
+
+                  {isAdmin && (
+                    <td className="px-5 py-4 text-right">
+                      <div className="inline-flex items-center gap-1.5">
                         <button
                           type="button"
-                          onClick={() => onDeactivate(emp)}
-                          title="Deactivate employee"
-                          className="cursor-pointer rounded-lg p-1.5 text-slate-500 transition hover:bg-red-50 hover:text-red-600 dark:hover:text-red-400 dark:text-slate-400 dark:hover:bg-red-950/50"
+                          onClick={() => onEdit(emp)}
+                          title="Edit employee"
+                          className="cursor-pointer rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-indigo-600 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-indigo-400"
                         >
-                          <FiUserX className="h-4 w-4" />
+                          <FiEdit2 className="h-4 w-4" />
                         </button>
-                      )}
-                    </div>
-                  </td>
-                )}
-              </tr>
-            ))}
+                        <button
+                          type="button"
+                          onClick={() => onOpenChangeRole(emp)}
+                          title="Change role"
+                          className="cursor-pointer rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-indigo-600 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-indigo-400"
+                        >
+                          <FiShield className="h-4 w-4" />
+                        </button>
+                        {emp.status !== "Inactive" && (
+                          <button
+                            type="button"
+                            onClick={() => onDeactivate(emp)}
+                            title="Deactivate employee"
+                            className="cursor-pointer rounded-lg p-1.5 text-slate-500 transition hover:bg-red-50 hover:text-red-600 dark:hover:text-red-400 dark:text-slate-400 dark:hover:bg-red-950/50"
+                          >
+                            <FiUserX className="h-4 w-4" />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  )}
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
 
       {/* Mobile Cards */}
       <div className="space-y-3 md:hidden">
-        {employees.map((emp) => (
-          <div
-            key={emp.id}
-            className="rounded-2xl border border-slate-200 bg-base-100 p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <span
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${emp.avatar.bgColor}`}
-                >
-                  {emp.avatar.initials}
-                </span>
-                <div>
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-                    {emp.name}
-                  </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    {emp.jobTitle} · {emp.department}
-                  </p>
+        {employees.map((emp) => {
+          const rowKey = emp._id || emp.id || emp.email;
+          const initials =
+            emp.avatar?.initials || getFallbackInitials(emp.name);
+          const bgColor = emp.avatar?.bgColor || "bg-indigo-600";
+
+          return (
+            <div
+              key={rowKey}
+              className="rounded-2xl border border-slate-200 bg-base-100 p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <span
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${bgColor}`}
+                  >
+                    {initials}
+                  </span>
+                  <div>
+                    <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                      {emp.name}
+                    </h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      {emp.jobTitle} · {emp.department}
+                    </p>
+                  </div>
                 </div>
+
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                    STATUS_BADGE[emp.status] || STATUS_BADGE.Active
+                  }`}
+                >
+                  {emp.status}
+                </span>
               </div>
 
-              <span
-                className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                  STATUS_BADGE[emp.status] || STATUS_BADGE.Active
-                }`}
-              >
-                {emp.status}
-              </span>
-            </div>
-
-            <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 text-xs dark:border-slate-800">
-              <span className="truncate text-slate-500 dark:text-slate-400">
-                {emp.email}
-              </span>
-              <span
-                className={`ml-2 shrink-0 rounded-full px-2.5 py-0.5 font-medium ${
-                  ROLE_BADGE[emp.role] || ROLE_BADGE.Employee
-                }`}
-              >
-                {emp.role}
-              </span>
-            </div>
-
-            {isAdmin && (
-              <div className="mt-3 flex items-center gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => onEdit(emp)}
-                  className="flex-1 cursor-pointer rounded-lg border border-slate-200 py-1.5 text-xs font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200"
+              <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 text-xs dark:border-slate-800">
+                <span className="truncate text-slate-500 dark:text-slate-400">
+                  {emp.email}
+                </span>
+                <span
+                  className={`ml-2 shrink-0 rounded-full px-2.5 py-0.5 font-medium ${
+                    ROLE_BADGE[emp.role] || ROLE_BADGE.Employee
+                  }`}
                 >
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onOpenChangeRole(emp)}
-                  className="flex-1 cursor-pointer rounded-lg bg-indigo-600 py-1.5 text-xs font-medium text-white"
-                >
-                  Change role
-                </button>
+                  {emp.role}
+                </span>
               </div>
-            )}
-          </div>
-        ))}
+
+              {isAdmin && (
+                <div className="mt-3 flex items-center gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+                  <button
+                    type="button"
+                    onClick={() => onEdit(emp)}
+                    className="flex-1 cursor-pointer rounded-lg border border-slate-200 py-1.5 text-xs font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onOpenChangeRole(emp)}
+                    className="flex-1 cursor-pointer rounded-lg bg-indigo-600 py-1.5 text-xs font-medium text-white"
+                  >
+                    Change role
+                  </button>
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
     </>
   );

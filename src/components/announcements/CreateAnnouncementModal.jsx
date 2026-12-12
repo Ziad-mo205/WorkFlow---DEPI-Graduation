@@ -30,6 +30,7 @@ const schema = {
 };
 
 const draftSchema = { title: schema.title };
+
 const toolbarIcons = [
   { icon: FiBold, label: "Bold" },
   { icon: FiItalic, label: "Italic" },
@@ -37,6 +38,18 @@ const toolbarIcons = [
   { icon: FiList, label: "List" },
   { icon: FiLink, label: "Link" },
 ];
+
+const mapDepartmentToAudience = (department) => {
+  if (!department || department === "All") return "All employees";
+  return department;
+};
+
+const mapAudienceToDepartment = (audience) => {
+  if (!audience || audience === "All employees" || audience === "HR") {
+    return "All";
+  }
+  return audience;
+};
 
 const CreateAnnouncementModal = ({
   isOpen,
@@ -47,10 +60,14 @@ const CreateAnnouncementModal = ({
 }) => {
   const [fileName, setFileName] = useState(initialData?.attachment || "");
   const [fileError, setFileError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const form = useForm({
     initialValues: {
       title: initialData?.title ?? "",
-      audience: initialData?.audience ?? "All employees",
+      audience:
+        initialData?.audience ??
+        mapDepartmentToAudience(initialData?.department),
       content: initialData?.content ?? "",
       isImportant: Boolean(initialData?.isImportant),
     },
@@ -59,31 +76,56 @@ const CreateAnnouncementModal = ({
 
   if (!isOpen) return null;
 
-  const save = (status) => (values) => {
-    const content = values.content.trim();
-    onSave({
-      id: initialData?.id || Date.now(),
-      title: values.title.trim(),
+  const save = (status) => async (values) => {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+
+    const cleanTitle = values.title.trim();
+    const cleanContent = values.content.trim();
+    const existingId = initialData?._id || initialData?.id;
+
+    const payload = {
+      id: existingId || Date.now(),
+      title: cleanTitle,
+      department: mapAudienceToDepartment(values.audience),
       audience: values.audience,
       category: values.audience === "All employees" ? "HR" : values.audience,
-      author: currentUser?.name || "Nour Hassan",
-      avatar: currentUser?.avatar || {
-        initials: "NH",
-        bgColor: "bg-indigo-600",
-      },
-      date: "Today",
-      fullDate: new Date().toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      }),
-      excerpt: content.slice(0, 110) + (content.length > 110 ? "..." : ""),
-      content,
-      isImportant: values.isImportant,
+      author: initialData?.author || currentUser?.name || "Nour Hassan",
+      avatar:
+        initialData?.avatar ||
+        currentUser?.avatar || {
+          initials: "NH",
+          bgColor: "bg-indigo-600",
+        },
+      date: initialData?.date || "Today",
+      fullDate:
+        initialData?.fullDate ||
+        new Date().toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        }),
+      excerpt:
+        cleanContent.slice(0, 110) +
+        (cleanContent.length > 110 ? "..." : ""),
+      content: cleanContent,
+      isImportant: Boolean(values.isImportant),
       attachment: fileName,
       status,
-    });
-    onClose();
+    };
+
+    if (initialData?._id) {
+      payload._id = initialData._id;
+    }
+
+    try {
+      const result = await onSave(payload);
+      if (result !== false) {
+        onClose();
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const pickFile = (file) => {
@@ -104,10 +146,17 @@ const CreateAnnouncementModal = ({
       size="xl"
       onClose={onClose}
       onSubmit={form.handleSubmit(save("published"))}
-      submitLabel={initialData ? "Save Changes" : "Publish"}
+      submitLabel={
+        isSubmitting
+          ? "Saving..."
+          : initialData
+            ? "Save Changes"
+            : "Publish"
+      }
       extraActions={
         <button
           type="button"
+          disabled={isSubmitting}
           onClick={form.handleSubmit(save("draft"), draftSchema)}
           className={`${btnOutline} px-4 py-2.5`}
         >

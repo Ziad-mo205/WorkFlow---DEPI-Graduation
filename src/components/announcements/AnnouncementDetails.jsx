@@ -19,6 +19,11 @@ const AnnouncementDetails = ({
   }
 
   const canManage = userRole === "Admin" || userRole === "Manager";
+  const contentText = announcement.content || "";
+  const attachmentLabel =
+    typeof announcement.attachment === "object"
+      ? announcement.attachment?.name || announcement.attachment?.url
+      : announcement.attachment;
 
   const handleDeleteClick = () => {
     Swal.fire({
@@ -31,15 +36,9 @@ const AnnouncementDetails = ({
       confirmButtonText: "Yes, delete it",
       cancelButtonText: "Cancel",
       reverseButtons: true,
-    }).then((result) => {
+    }).then(async (result) => {
       if (result.isConfirmed) {
-        onDelete(announcement.id);
-        Swal.fire({
-          title: "Deleted!",
-          icon: "success",
-          timer: 1200,
-          showConfirmButton: false,
-        });
+        await onDelete(announcement.id);
       }
     });
   };
@@ -80,16 +79,16 @@ const AnnouncementDetails = ({
 
       {/* Body */}
       <div className="mt-6 space-y-4 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-        {announcement.content.split("\n").map((paragraph, index) => (
+        {contentText.split("\n").map((paragraph, index) => (
           <p key={index}>{paragraph}</p>
         ))}
       </div>
 
       {/* Optional Attachment */}
-      {announcement.attachment && (
+      {attachmentLabel && (
         <div className="mt-6 flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-300">
           <FiPaperclip className="h-4 w-4 text-slate-400" />
-          <span>{announcement.attachment}</span>
+          <span>{attachmentLabel}</span>
         </div>
       )}
 

@@ -38,7 +38,6 @@ function LogIn() {
       "Password reset is not available yet. Please contact your administrator.",
     );
   }
-
   return (
     <main className="relative min-h-screen bg-gray-50 text-gray-900 lg:flex lg:bg-base-100">
       <ThemeToggle className={`${iconBtnRound} absolute right-4 top-4 z-10`} />

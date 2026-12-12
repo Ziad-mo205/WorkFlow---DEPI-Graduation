@@ -46,6 +46,8 @@ const RequestLeaveModal = ({
 }) => {
   const [fileName, setFileName] = useState("");
   const [fileError, setFileError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const form = useForm({
     initialValues: {
       leaveType: "Annual leave",
@@ -62,23 +64,42 @@ const RequestLeaveModal = ({
   const days = countWorkingDays(startDate, endDate);
   const left = LEAVE_BALANCES[leaveType]?.remaining ?? 0;
 
-  const submit = form.handleSubmit((v) => {
-    onSubmitRequest({
-      id: createId(),
-      employee: currentUser?.name || "Employee",
-      avatar: currentUser?.avatar || {
-        initials: "EM",
-        bgColor: "bg-indigo-600",
-      },
-      leaveType: v.leaveType,
-      startDate: formatShortDate(v.startDate),
-      endDate: formatShortDate(v.endDate),
-      submitted: formatShortDate(todayISO()),
-      status: "Pending",
-      reason: v.reason.trim(),
-      attachment: fileName,
-    });
-    onClose();
+  const submit = form.handleSubmit(async (v) => {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+
+    const cleanReason = v.reason.trim();
+    const userId = currentUser?._id || currentUser?.id;
+
+    try {
+      const ok = await onSubmitRequest({
+        id: createId(),
+        ...(userId ? { employeeId: userId } : {}),
+        employee: currentUser?.name || "Employee",
+        avatar: currentUser?.avatar || {
+          initials: "EM",
+          bgColor: "bg-indigo-600",
+        },
+        leaveType: v.leaveType,
+        startDate: v.startDate,
+        endDate: v.endDate,
+        rawStartDate: v.startDate,
+        rawEndDate: v.endDate,
+        startDateLabel: formatShortDate(v.startDate),
+        endDateLabel: formatShortDate(v.endDate),
+        days,
+        submitted: formatShortDate(todayISO()),
+        status: "Pending",
+        reason: cleanReason,
+        attachment: fileName,
+      });
+
+      if (ok !== false) {
+        onClose();
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   });
 
   const pickFile = (file) => {
@@ -97,7 +118,7 @@ const RequestLeaveModal = ({
       description="Your manager will review the request."
       onClose={onClose}
       onSubmit={submit}
-      submitLabel="Submit request"
+      submitLabel={isSubmitting ? "Submitting..." : "Submit request"}
     >
       <SelectField
         label="Leave type"
