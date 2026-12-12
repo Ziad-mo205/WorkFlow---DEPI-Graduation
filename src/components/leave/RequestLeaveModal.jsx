@@ -46,10 +46,7 @@ const RequestLeaveModal = ({
 }) => {
   const [fileName, setFileName] = useState("");
   const [fileError, setFileError] = useState("");
-<<<<<<< HEAD
 
-=======
->>>>>>> main
   const form = useForm({
     initialValues: {
       leaveType: "Annual leave",
@@ -65,28 +62,20 @@ const RequestLeaveModal = ({
   const { leaveType, startDate, endDate } = form.values;
   const days = countWorkingDays(startDate, endDate);
   const left = LEAVE_BALANCES[leaveType]?.remaining ?? 0;
-<<<<<<< HEAD
 
   const submit = form.handleSubmit((v) => {
     const cleanReason = v.reason.trim();
     const userId = currentUser?._id || currentUser?.id;
-=======
->>>>>>> main
 
-  const submit = form.handleSubmit((v) => {
     onSubmitRequest({
       id: createId(),
-<<<<<<< HEAD
       ...(userId ? { employeeId: userId } : {}),
-=======
->>>>>>> main
       employee: currentUser?.name || "Employee",
       avatar: currentUser?.avatar || {
         initials: "EM",
         bgColor: "bg-indigo-600",
       },
       leaveType: v.leaveType,
-<<<<<<< HEAD
       startDate: v.startDate,
       endDate: v.endDate,
       startDateLabel: formatShortDate(v.startDate),
@@ -95,13 +84,6 @@ const RequestLeaveModal = ({
       submitted: formatShortDate(todayISO()),
       status: "Pending",
       reason: cleanReason,
-=======
-      startDate: formatShortDate(v.startDate),
-      endDate: formatShortDate(v.endDate),
-      submitted: formatShortDate(todayISO()),
-      status: "Pending",
-      reason: v.reason.trim(),
->>>>>>> main
       attachment: fileName,
     });
     onClose();

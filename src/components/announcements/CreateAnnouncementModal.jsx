@@ -30,10 +30,7 @@ const schema = {
 };
 
 const draftSchema = { title: schema.title };
-<<<<<<< HEAD
 
-=======
->>>>>>> main
 const toolbarIcons = [
   { icon: FiBold, label: "Bold" },
   { icon: FiItalic, label: "Italic" },
@@ -42,7 +39,6 @@ const toolbarIcons = [
   { icon: FiLink, label: "Link" },
 ];
 
-<<<<<<< HEAD
 const mapDepartmentToAudience = (department) => {
   if (!department || department === "All") return "All employees";
   return department;
@@ -55,8 +51,6 @@ const mapAudienceToDepartment = (audience) => {
   return audience;
 };
 
-=======
->>>>>>> main
 const CreateAnnouncementModal = ({
   isOpen,
   onClose,
@@ -66,7 +60,6 @@ const CreateAnnouncementModal = ({
 }) => {
   const [fileName, setFileName] = useState(initialData?.attachment || "");
   const [fileError, setFileError] = useState("");
-<<<<<<< HEAD
 
   const form = useForm({
     initialValues: {
@@ -74,12 +67,6 @@ const CreateAnnouncementModal = ({
       audience:
         initialData?.audience ??
         mapDepartmentToAudience(initialData?.department),
-=======
-  const form = useForm({
-    initialValues: {
-      title: initialData?.title ?? "",
-      audience: initialData?.audience ?? "All employees",
->>>>>>> main
       content: initialData?.content ?? "",
       isImportant: Boolean(initialData?.isImportant),
     },
@@ -89,7 +76,6 @@ const CreateAnnouncementModal = ({
   if (!isOpen) return null;
 
   const save = (status) => (values) => {
-<<<<<<< HEAD
     const cleanTitle = values.title.trim();
     const cleanContent = values.content.trim();
     const existingId = initialData?._id || initialData?.id;
@@ -107,36 +93,19 @@ const CreateAnnouncementModal = ({
           initials: "NH",
           bgColor: "bg-indigo-600",
         },
-=======
-    const content = values.content.trim();
-    onSave({
-      id: initialData?.id || Date.now(),
-      title: values.title.trim(),
-      audience: values.audience,
-      category: values.audience === "All employees" ? "HR" : values.audience,
-      author: currentUser?.name || "Nour Hassan",
-      avatar: currentUser?.avatar || {
-        initials: "NH",
-        bgColor: "bg-indigo-600",
-      },
->>>>>>> main
-      date: "Today",
-      fullDate: new Date().toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      }),
-<<<<<<< HEAD
+      date: initialData?.date || "Today",
+      fullDate:
+        initialData?.fullDate ||
+        new Date().toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        }),
       excerpt:
         cleanContent.slice(0, 110) +
         (cleanContent.length > 110 ? "..." : ""),
       content: cleanContent,
       isImportant: Boolean(values.isImportant),
-=======
-      excerpt: content.slice(0, 110) + (content.length > 110 ? "..." : ""),
-      content,
-      isImportant: values.isImportant,
->>>>>>> main
       attachment: fileName,
       status,
     };
@@ -171,11 +140,7 @@ const CreateAnnouncementModal = ({
       extraActions={
         <button
           type="button"
-<<<<<<< HEAD
-          onClick={form.handleSubmit(save("published"), draftSchema)}
-=======
           onClick={form.handleSubmit(save("draft"), draftSchema)}
->>>>>>> main
           className={`${btnOutline} px-4 py-2.5`}
         >
           Save Draft
