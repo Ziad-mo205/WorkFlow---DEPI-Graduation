@@ -26,15 +26,17 @@ const LeaveRequestsTable = ({
       confirmButtonText: "Yes, cancel",
       cancelButtonText: "Keep it",
       reverseButtons: true,
-    }).then((result) => {
+    }).then(async (result) => {
       if (result.isConfirmed) {
-        onCancelRequest(item.id);
-        Swal.fire({
-          title: "Cancelled",
-          icon: "success",
-          timer: 1100,
-          showConfirmButton: false,
-        });
+        const ok = await onCancelRequest(item.id);
+        if (ok !== false) {
+          Swal.fire({
+            title: "Cancelled",
+            icon: "success",
+            timer: 1100,
+            showConfirmButton: false,
+          });
+        }
       }
     });
   };
@@ -66,81 +68,86 @@ const LeaveRequestsTable = ({
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-            {requests.map((item) => (
-              <tr
-                key={item.id}
-                className="transition hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
-              >
-                {isReviewer && (
-                  <td className="px-5 py-4">
-                    <div className="flex items-center gap-3">
-                      <span
-                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${item.avatar.bgColor}`}
-                      >
-                        {item.avatar.initials}
-                      </span>
-                      <span className="font-medium text-slate-900 dark:text-white">
-                        {item.employee}
-                      </span>
-                    </div>
-                  </td>
-                )}
+            {requests.map((item) => {
+              const initials = item.avatar?.initials || "EM";
+              const bgColor = item.avatar?.bgColor || "bg-indigo-600";
 
-                <td className="px-5 py-4 font-medium text-slate-800 dark:text-slate-200">
-                  {item.leaveType}
-                </td>
-                <td className="px-5 py-4 text-slate-600 dark:text-slate-300">
-                  {item.startDate}
-                </td>
-                <td className="px-5 py-4 text-slate-600 dark:text-slate-300">
-                  {item.endDate}
-                </td>
-                <td className="px-5 py-4 text-slate-500 dark:text-slate-400">
-                  {item.submitted}
-                </td>
-                <td className="px-5 py-4">
-                  <span
-                    className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
-                      STATUS_STYLES[item.status] || ""
-                    }`}
-                  >
-                    {item.status}
-                  </span>
-                </td>
-                <td className="px-5 py-4 text-right">
-                  {isReviewer ? (
-                    item.status === "Pending" ? (
-                      <div className="inline-flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => onApprove(item.id)}
-                          className="cursor-pointer rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-emerald-700"
+              return (
+                <tr
+                  key={item.id}
+                  className="transition hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
+                >
+                  {isReviewer && (
+                    <td className="px-5 py-4">
+                      <div className="flex items-center gap-3">
+                        <span
+                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${bgColor}`}
                         >
-                          Approve
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onOpenReject(item)}
-                          className="cursor-pointer rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 dark:text-red-400 transition hover:bg-red-100 dark:border-red-900/60 dark:bg-red-950/40"
-                        >
-                          Reject
-                        </button>
+                          {initials}
+                        </span>
+                        <span className="font-medium text-slate-900 dark:text-white">
+                          {item.employee}
+                        </span>
                       </div>
-                    ) : (
-                      <span className="text-slate-400">—</span>
-                    )
-                  ) : item.status === "Pending" ? (
-                    <button
-                      type="button"
-                      onClick={() => handleCancelClick(item)}
-                      className="cursor-pointer text-xs font-medium text-red-700 dark:text-red-400 transition hover:text-red-700"
+                    </td>
+                  )}
+
+                  <td className="px-5 py-4 font-medium text-slate-800 dark:text-slate-200">
+                    {item.leaveType}
+                  </td>
+                  <td className="px-5 py-4 text-slate-600 dark:text-slate-300">
+                    {item.startDate}
+                  </td>
+                  <td className="px-5 py-4 text-slate-600 dark:text-slate-300">
+                    {item.endDate}
+                  </td>
+                  <td className="px-5 py-4 text-slate-500 dark:text-slate-400">
+                    {item.submitted}
+                  </td>
+                  <td className="px-5 py-4">
+                    <span
+                      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
+                        STATUS_STYLES[item.status] || ""
+                      }`}
                     >
-                      Cancel request
-                    </button>
-                  ) : null}
-                </td>
-              </tr>
-            ))}
+                      {item.status}
+                    </span>
+                  </td>
+                  <td className="px-5 py-4 text-right">
+                    {isReviewer ? (
+                      item.status === "Pending" ? (
+                        <div className="inline-flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => onApprove(item.id)}
+                            className="cursor-pointer rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-emerald-700"
+                          >
+                            Approve
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onOpenReject(item)}
+                            className="cursor-pointer rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 dark:text-red-400 transition hover:bg-red-100 dark:border-red-900/60 dark:bg-red-950/40"
+                          >
+                            Reject
+                          </button>
+                        </div>
+                      ) : (
+                        <span className="text-slate-400">—</span>
+                      )
+                    ) : item.status === "Pending" ? (
+                      <button
+                        type="button"
+                        onClick={() => handleCancelClick(item)}
+                        className="cursor-pointer text-xs font-medium text-red-700 dark:text-red-400 transition hover:text-red-700"
+                      >
+                        Cancel request
+                      </button>
+                    ) : null}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

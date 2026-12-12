@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { FormModal } from "../ui/Modal";
 import { SelectField, TextField } from "../ui/fields";
 import useForm from "../../hooks/useForm";
@@ -33,7 +34,11 @@ const EmployeeFormModal = ({
   onSave,
   onDeactivate,
 }) => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const isEdit = mode === "edit" && Boolean(initialEmployee);
+  const existingId = initialEmployee?._id || initialEmployee?.id;
+
   const form = useForm({
     initialValues: {
       name: initialEmployee?.name ?? "",
@@ -52,11 +57,15 @@ const EmployeeFormModal = ({
 
   if (!isOpen) return null;
 
-  const submit = form.handleSubmit((v) => {
-    const initials = getInitials(v.name);
-    onSave({
-      id: initialEmployee?.id || createId(),
-      name: v.name.trim(),
+  const submit = form.handleSubmit(async (v) => {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+
+    const cleanName = v.name.trim();
+    const initials = getInitials(cleanName);
+    const payload = {
+      id: existingId || createId(),
+      name: cleanName,
       email: v.email.trim(),
       jobTitle: v.jobTitle.trim() || "Team Member",
       department: v.department,
@@ -70,8 +79,20 @@ const EmployeeFormModal = ({
           initialEmployee?.avatar?.bgColor ||
           AVATAR_COLORS[initials.charCodeAt(0) % AVATAR_COLORS.length],
       },
-    });
-    onClose();
+    };
+
+    if (initialEmployee?._id) {
+      payload._id = initialEmployee._id;
+    }
+
+    try {
+      const ok = await onSave(payload);
+      if (ok !== false) {
+        onClose();
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   });
 
   const canDeactivate =
@@ -88,11 +109,18 @@ const EmployeeFormModal = ({
       size="lg"
       onClose={onClose}
       onSubmit={submit}
-      submitLabel={isEdit ? "Save changes" : "Add Employee"}
+      submitLabel={
+        isSubmitting
+          ? "Saving..."
+          : isEdit
+            ? "Save changes"
+            : "Add Employee"
+      }
       footerStart={
         canDeactivate && (
           <button
             type="button"
+            disabled={isSubmitting}
             onClick={() => {
               onDeactivate(initialEmployee);
               onClose();

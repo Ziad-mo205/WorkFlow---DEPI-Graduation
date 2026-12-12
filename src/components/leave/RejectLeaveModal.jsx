@@ -15,9 +15,11 @@ const RejectLeaveModal = ({ request, onClose, onConfirmReject }) => {
 
   if (!request) return null;
 
-  const submit = form.handleSubmit(({ reason }) => {
-    onConfirmReject(request.id, reason.trim());
-    onClose();
+  const submit = form.handleSubmit(async ({ reason }) => {
+    const ok = await onConfirmReject(request.id, reason.trim());
+    if (ok !== false) {
+      onClose();
+    }
   });
 
   return (

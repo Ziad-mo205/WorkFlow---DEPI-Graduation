@@ -2,10 +2,23 @@ const AnnouncementCard = ({ announcement, isSelected, onSelect }) => {
   const { title, category, author, date, excerpt, isImportant, avatar } =
     announcement;
 
+  const initials = avatar?.initials || "AN";
+  const bgColor = avatar?.bgColor || "bg-indigo-600";
+
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onSelect(announcement);
+    }
+  };
+
   return (
     <div
+      role="button"
+      tabIndex={0}
       onClick={() => onSelect(announcement)}
-      className={`cursor-pointer rounded-xl border p-4 transition-all duration-200 ${
+      onKeyDown={handleKeyDown}
+      className={`cursor-pointer rounded-xl border p-4 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 ${
         isSelected
           ? "border-indigo-600 bg-indigo-50/40 shadow-xs dark:border-indigo-500 dark:bg-indigo-950/30"
           : "border-slate-200 bg-base-100 hover:border-slate-300 hover:bg-slate-50/60 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 dark:hover:bg-slate-800/60"
@@ -14,9 +27,9 @@ const AnnouncementCard = ({ announcement, isSelected, onSelect }) => {
       <div className="flex items-start gap-3.5">
         {/* Avatar */}
         <div
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${avatar.bgColor}`}
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${bgColor}`}
         >
-          {avatar.initials}
+          {initials}
         </div>
 
         {/* Content */}
