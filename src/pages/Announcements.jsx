@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { FiPlus } from "react-icons/fi";
 import Swal from "sweetalert2";
 import client from "../api/client";
+import { useAuth } from "../context/AuthContext";
 import AnnouncementCard from "../components/announcements/AnnouncementCard";
 import AnnouncementDetails from "../components/announcements/AnnouncementDetails";
 import CreateAnnouncementModal from "../components/announcements/CreateAnnouncementModal";
@@ -173,21 +174,38 @@ const buildUrlWithParams = (baseUrl, suffix = "", params) => {
   return `${cleanBase}${cleanSuffix}${queryString}`;
 };
 
-const invokeClient = async (fullUrl, { method = "GET", body, params } = {}) => {
+const getStoredToken = (contextToken) =>
+  contextToken ||
+  localStorage.getItem("token") ||
+  sessionStorage.getItem("token") ||
+  "";
+
+const invokeClient = async (
+  fullUrl,
+  { method = "GET", body, params, token } = {},
+) => {
+  const authToken = getStoredToken(token);
+
   if (typeof client === "function") {
     const res = await client(fullUrl, {
       method,
       ...(body !== undefined ? { body } : {}),
+      ...(authToken ? { token: authToken } : {}),
     });
     return res?.data !== undefined ? res : { data: res };
   }
 
   const lowerMethod = method.toLowerCase();
+  const config = {
+    ...(params ? { params } : {}),
+    ...(authToken ? { headers: { Authorization: `Bearer ${authToken}` } } : {}),
+  };
+
   if (typeof client?.[lowerMethod] === "function") {
     if (lowerMethod === "get" || lowerMethod === "delete") {
-      return client[lowerMethod](fullUrl, { params });
+      return client[lowerMethod](fullUrl, config);
     }
-    return client[lowerMethod](fullUrl, body);
+    return client[lowerMethod](fullUrl, body, config);
   }
 
   throw new Error("Unsupported API client export in src/api/client");
@@ -206,12 +224,13 @@ const requestAnnouncementsApi = async ({
   method = "GET",
   body,
   params,
+  token,
 } = {}) => {
   let lastError = null;
   for (const base of CANDIDATE_BASES) {
     const fullUrl = buildUrlWithParams(base, suffix, params);
     try {
-      return await invokeClient(fullUrl, { method, body, params });
+      return await invokeClient(fullUrl, { method, body, params, token });
     } catch (err) {
       lastError = err;
       if (!isNotFoundError(err)) {
@@ -226,12 +245,15 @@ const sortByImportant = (items) =>
   [...items].sort((a, b) => Number(b.isImportant) - Number(a.isImportant));
 
 const Announcements = ({
-  currentUser = {
+  currentUser: propUser = {
     name: "Nour Hassan",
     role: "Admin",
     avatar: { initials: "NH", bgColor: "bg-indigo-600" },
   },
 }) => {
+  const { user: authUser, token } = useAuth();
+  const currentUser = authUser || propUser;
+
   const [announcements, setAnnouncements] = useState(INITIAL_ANNOUNCEMENTS);
   const [selectedId, setSelectedId] = useState(
     INITIAL_ANNOUNCEMENTS[0]?.id || null,
@@ -242,32 +264,35 @@ const Announcements = ({
   const [mobileShowDetails, setMobileShowDetails] = useState(false);
 
   const canCreate =
-    currentUser.role === "Admin" || currentUser.role === "Manager";
+    currentUser?.role === "Admin" || currentUser?.role === "Manager";
   const selectedAnnouncement =
     announcements.find((item) => item.id === selectedId) || null;
 
-  const fetchAnnouncements = useCallback(async (preferredId = null) => {
-    setIsLoading(true);
-    try {
-      const res = await requestAnnouncementsApi({ method: "GET" });
-      const rawList = extractAnnouncementsArray(res?.data);
-      const normalized = sortByImportant(rawList.map(normalizeAnnouncement));
-      setAnnouncements(normalized);
-      setSelectedId((prev) => {
-        const candidate = preferredId ?? prev;
-        if (candidate && normalized.some((item) => item.id === candidate)) {
-          return candidate;
-        }
-        return normalized[0]?.id ?? null;
-      });
-    } catch {
-      setAnnouncements((prev) =>
-        prev.length > 0 ? prev : sortByImportant(INITIAL_ANNOUNCEMENTS),
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+  const fetchAnnouncements = useCallback(
+    async (preferredId = null) => {
+      setIsLoading(true);
+      try {
+        const res = await requestAnnouncementsApi({ method: "GET", token });
+        const rawList = extractAnnouncementsArray(res?.data);
+        const normalized = sortByImportant(rawList.map(normalizeAnnouncement));
+        setAnnouncements(normalized);
+        setSelectedId((prev) => {
+          const candidate = preferredId ?? prev;
+          if (candidate && normalized.some((item) => item.id === candidate)) {
+            return candidate;
+          }
+          return normalized[0]?.id ?? null;
+        });
+      } catch {
+        setAnnouncements((prev) =>
+          prev.length > 0 ? prev : sortByImportant(INITIAL_ANNOUNCEMENTS),
+        );
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [token],
+  );
 
   useEffect(() => {
     fetchAnnouncements();
@@ -279,6 +304,16 @@ const Announcements = ({
   };
 
   const handleSaveAnnouncement = async (formPayload) => {
+    const activeToken = getStoredToken(token);
+    if (!activeToken) {
+      Swal.fire({
+        title: "Not logged in",
+        text: "Please log in first so your announcement can be saved to the server.",
+        icon: "warning",
+      });
+      return false;
+    }
+
     const targetId =
       formPayload._id || formPayload.id || editingItem?._id || editingItem?.id;
     const isEditing = Boolean(editingItem?._id || editingItem?.id);
@@ -295,6 +330,7 @@ const Announcements = ({
         suffix: isEditing ? targetId : "",
         method: isEditing ? "PATCH" : "POST",
         body: payload,
+        token: activeToken,
       });
       const savedRaw = extractSingleAnnouncement(res?.data);
       const savedItem = normalizeAnnouncement({
@@ -327,16 +363,28 @@ const Announcements = ({
         timer: 1200,
         showConfirmButton: false,
       });
+      return true;
     } catch (err) {
       Swal.fire({
         title: "Save failed",
         text: extractErrorMessage(err, "Could not save announcement."),
         icon: "error",
       });
+      return false;
     }
   };
 
   const handleDeleteAnnouncement = async (id) => {
+    const activeToken = getStoredToken(token);
+    if (!activeToken) {
+      Swal.fire({
+        title: "Not logged in",
+        text: "Please log in first to delete announcements.",
+        icon: "warning",
+      });
+      return;
+    }
+
     const targetId = id?._id || id?.id || id;
     if (!targetId) return;
 
@@ -344,6 +392,7 @@ const Announcements = ({
       await requestAnnouncementsApi({
         suffix: targetId,
         method: "DELETE",
+        token: activeToken,
       });
       if (selectedId === targetId) {
         setMobileShowDetails(false);

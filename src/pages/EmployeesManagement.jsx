@@ -2,9 +2,12 @@ import { useCallback, useEffect, useState } from "react";
 import { FiPlus, FiSearch, FiX } from "react-icons/fi";
 import Swal from "sweetalert2";
 import client from "../api/client";
+import { useAuth } from "../context/AuthContext";
 import EmployeesTable from "../components/EmployeesManagement/EmployeesTable";
 import EmployeeFormModal from "../components/EmployeesManagement/EmployeeFormModal";
 import ChangeRoleModal from "../components/EmployeesManagement/ChangeRoleModal";
+
+const CANDIDATE_BASES = ["/users", "/api/users", "/employees", "/api/employees"];
 
 const INITIAL_EMPLOYEES = [
   {
@@ -93,33 +96,111 @@ const INITIAL_EMPLOYEES = [
   },
 ];
 
+const showAlert = (options) => {
+  if (document.activeElement instanceof HTMLElement) {
+    document.activeElement.blur();
+  }
+  return Swal.fire({
+    customClass: { container: "z-[9999]" },
+    ...options,
+  });
+};
+
+const extractApiError = (error, fallback) => {
+  const details = error?.response?.data?.errors;
+  if (Array.isArray(details) && details.length > 0) {
+    const msgs = details
+      .map((item) =>
+        item?.message || item?.msg || (typeof item === "string" ? item : ""),
+      )
+      .filter(Boolean);
+    if (msgs.length > 0) return msgs.join(" · ");
+  }
+  return error?.response?.data?.message || error?.message || fallback;
+};
+
+const toValidDateString = (value) => {
+  if (!value) return new Date().toISOString().slice(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}/.test(String(value))) {
+    return String(value).slice(0, 10);
+  }
+  const parsed = new Date(value);
+  if (!Number.isNaN(parsed.getTime())) {
+    return parsed.toISOString().slice(0, 10);
+  }
+  return new Date().toISOString().slice(0, 10);
+};
+
 const getEmployeeId = (emp) => emp?._id || emp?.id;
 
-const apiRequest = async (endpoint, { method = "GET", body } = {}) => {
+const getStoredToken = (contextToken) =>
+  contextToken ||
+  localStorage.getItem("token") ||
+  sessionStorage.getItem("token") ||
+  "";
+
+const invokeClient = async (fullUrl, { method = "GET", body, token } = {}) => {
+  const authToken = getStoredToken(token);
+
   if (typeof client === "function") {
-    const res = await client(endpoint, {
+    const res = await client(fullUrl, {
       method,
       ...(body !== undefined ? { body } : {}),
+      ...(authToken ? { token: authToken } : {}),
     });
     return res?.data !== undefined ? res : { data: res };
   }
 
   const lowerMethod = method.toLowerCase();
+  const config = authToken
+    ? { headers: { Authorization: `Bearer ${authToken}` } }
+    : {};
+
   if (typeof client?.[lowerMethod] === "function") {
-    return client[lowerMethod](endpoint, body);
+    if (lowerMethod === "get" || lowerMethod === "delete") {
+      return client[lowerMethod](fullUrl, config);
+    }
+    return client[lowerMethod](fullUrl, body, config);
   }
 
   throw new Error("Unsupported API client export in src/api/client");
 };
 
+const isNotFoundError = (err) => {
+  const status = err?.response?.status || err?.status;
+  const msg = String(
+    err?.response?.data?.message || err?.message || "",
+  ).toLowerCase();
+  return status === 404 || msg.includes("not found");
+};
+
+const apiRequest = async (suffix = "", { method = "GET", body, token } = {}) => {
+  const cleanSuffix = suffix ? `/${String(suffix).replace(/^\/+/, "")}` : "";
+  let lastError = null;
+  for (const base of CANDIDATE_BASES) {
+    const fullUrl = `${base.replace(/\/+$/, "")}${cleanSuffix}`;
+    try {
+      return await invokeClient(fullUrl, { method, body, token });
+    } catch (err) {
+      lastError = err;
+      if (!isNotFoundError(err)) {
+        throw err;
+      }
+    }
+  }
+  throw lastError;
+};
+
 const EmployeesMangement = ({
-  currentUser = {
+  currentUser: propUser = {
     name: "Nour Hassan",
     role: "Admin",
     avatar: { initials: "NH", bgColor: "bg-violet-600" },
   },
 }) => {
-  const isAdmin = currentUser.role === "Admin";
+  const { user: authUser, token } = useAuth();
+  const currentUser = authUser || propUser;
+  const isAdmin = currentUser?.role === "Admin";
 
   const [employees, setEmployees] = useState(INITIAL_EMPLOYEES);
   const [loading, setLoading] = useState(false);
@@ -138,7 +219,7 @@ const EmployeesMangement = ({
   const fetchEmployees = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await apiRequest("/users");
+      const res = await apiRequest("", { method: "GET", token });
       const list = Array.isArray(res?.data)
         ? res.data
         : res?.data?.users || res?.data?.employees || [];
@@ -155,7 +236,7 @@ const EmployeesMangement = ({
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [token]);
 
   useEffect(() => {
     fetchEmployees();
@@ -178,59 +259,116 @@ const EmployeesMangement = ({
   });
 
   const handleSaveEmployee = async (formPayload) => {
-    try {
-      const isEdit = formModalState.mode === "edit" && formModalState.employee;
-      const empId =
-        getEmployeeId(formModalState.employee) || getEmployeeId(formPayload);
-
-      const endpoint = isEdit ? `/users/${empId}` : "/users";
-      const method = isEdit ? "PATCH" : "POST";
-
-      const res = await apiRequest(endpoint, {
-        method,
-        body: formPayload,
+    const activeToken = getStoredToken(token);
+    if (!activeToken) {
+      setFormModalState({ isOpen: false, mode: "add", employee: null });
+      showAlert({
+        title: "Not logged in",
+        text: "Please log in first so employee changes are saved to the server.",
+        icon: "warning",
       });
-
-      const rawSaved = res?.data?.user || res?.data;
-      const savedEmp =
-        rawSaved && typeof rawSaved === "object" && getEmployeeId(rawSaved)
-          ? { ...formPayload, ...rawSaved, id: getEmployeeId(rawSaved) }
-          : { ...formPayload, id: empId || formPayload.id };
-
-      setEmployees((prev) => {
-        const savedId = getEmployeeId(savedEmp);
-        const exists = prev.some((e) => getEmployeeId(e) === savedId);
-        if (exists) {
-          return prev.map((e) => (getEmployeeId(e) === savedId ? savedEmp : e));
-        }
-        return [savedEmp, ...prev];
-      });
-
-      Swal.fire({
-        title: isEdit ? "Employee updated" : "Employee added",
-        icon: "success",
-        timer: 1300,
-        showConfirmButton: false,
-      });
-    } catch (error) {
-      Swal.fire({
-        title: "Save failed",
-        text:
-          error?.response?.data?.message ||
-          error?.message ||
-          "Could not save employee.",
-        icon: "error",
-      });
+      return false;
     }
+
+    const isEdit = formModalState.mode === "edit" && formModalState.employee;
+    const empId =
+      getEmployeeId(formModalState.employee) || getEmployeeId(formPayload);
+
+    const endpoint = isEdit ? `${empId}` : "";
+    const method = isEdit ? "PATCH" : "POST";
+
+    const isoStartDate = toValidDateString(
+      formPayload.rawStartDate || formPayload.startDate,
+    );
+
+    const roleVariants = [
+      formPayload.role,
+      String(formPayload.role || "").toLowerCase(),
+      String(formPayload.role || "").toUpperCase(),
+    ].filter((v, idx, arr) => v && arr.indexOf(v) === idx);
+
+    let lastError = null;
+    for (const roleCandidate of roleVariants) {
+      try {
+        const bodyToSend = {
+          name: formPayload.name,
+          email: formPayload.email,
+          jobTitle: formPayload.jobTitle,
+          department: formPayload.department,
+          role: roleCandidate,
+          status: formPayload.status,
+          phone: formPayload.phone,
+          startDate: isoStartDate,
+          avatar: formPayload.avatar,
+        };
+
+        const res = await apiRequest(endpoint, {
+          method,
+          body: bodyToSend,
+          token: activeToken,
+        });
+
+        const rawSaved = res?.data?.user || res?.data?.employee || res?.data;
+        const savedEmp =
+          rawSaved && typeof rawSaved === "object" && getEmployeeId(rawSaved)
+            ? { ...formPayload, ...rawSaved, id: getEmployeeId(rawSaved) }
+            : { ...formPayload, id: empId || formPayload.id };
+
+        setEmployees((prev) => {
+          const savedId = getEmployeeId(savedEmp);
+          const exists = prev.some((e) => getEmployeeId(e) === savedId);
+          if (exists) {
+            return prev.map((e) => (getEmployeeId(e) === savedId ? savedEmp : e));
+          }
+          return [savedEmp, ...prev];
+        });
+
+        setFormModalState({ isOpen: false, mode: "add", employee: null });
+        showAlert({
+          title: isEdit ? "Employee updated" : "Employee added",
+          icon: "success",
+          timer: 1300,
+          showConfirmButton: false,
+        });
+        return true;
+      } catch (error) {
+        lastError = error;
+        const status = error?.response?.status;
+        if (status !== 400 && status !== 422) {
+          break;
+        }
+      }
+    }
+
+    setFormModalState({ isOpen: false, mode: "add", employee: null });
+    showAlert({
+      title: "Save failed",
+      text: extractApiError(lastError, "Could not save employee."),
+      icon: "error",
+    });
+    return false;
   };
 
   const handleSaveRole = async (employeeId, newRole) => {
     const targetId = getEmployeeId(employeeId) || employeeId;
+    const activeToken = getStoredToken(token);
+
+    if (!activeToken) {
+      setRoleModalEmployee(null);
+      showAlert({
+        title: "Not logged in",
+        text: "Please log in first to update roles.",
+        icon: "warning",
+      });
+      return false;
+    }
+
     try {
       if (targetId) {
-        await apiRequest(`/users/${targetId}`, {
+        await apiRequest(`${targetId}`, {
           method: "PATCH",
           body: { role: newRole },
+          token: activeToken,
         });
       }
       setEmployees((prev) =>
@@ -239,28 +377,40 @@ const EmployeesMangement = ({
         ),
       );
 
-      Swal.fire({
+      setRoleModalEmployee(null);
+      showAlert({
         title: "Role updated",
         text: `Role changed to ${newRole}.`,
         icon: "success",
         timer: 1300,
         showConfirmButton: false,
       });
+      return true;
     } catch (error) {
-      Swal.fire({
+      setRoleModalEmployee(null);
+      showAlert({
         title: "Update failed",
-        text:
-          error?.response?.data?.message ||
-          error?.message ||
-          "Could not update role.",
+        text: extractApiError(error, "Could not update role."),
         icon: "error",
       });
+      return false;
     }
   };
 
   const handleDeactivateEmployee = (emp) => {
     const empId = getEmployeeId(emp);
-    Swal.fire({
+    const activeToken = getStoredToken(token);
+
+    if (!activeToken) {
+      showAlert({
+        title: "Not logged in",
+        text: "Please log in first to deactivate employees.",
+        icon: "warning",
+      });
+      return;
+    }
+
+    showAlert({
       title: "Deactivate employee?",
       text: `${emp.name} will be marked as Inactive.`,
       icon: "warning",
@@ -274,9 +424,10 @@ const EmployeesMangement = ({
       if (!result.isConfirmed) return;
       try {
         if (empId) {
-          await apiRequest(`/users/${empId}`, {
+          await apiRequest(`${empId}`, {
             method: "PATCH",
             body: { status: "Inactive" },
+            token: activeToken,
           });
         }
         setEmployees((prev) =>
@@ -284,19 +435,16 @@ const EmployeesMangement = ({
             getEmployeeId(item) === empId ? { ...item, status: "Inactive" } : item,
           ),
         );
-        Swal.fire({
+        showAlert({
           title: "Deactivated",
           icon: "success",
           timer: 1200,
           showConfirmButton: false,
         });
       } catch (error) {
-        Swal.fire({
+        showAlert({
           title: "Deactivate failed",
-          text:
-            error?.response?.data?.message ||
-            error?.message ||
-            "Could not deactivate employee.",
+          text: extractApiError(error, "Could not deactivate employee."),
           icon: "error",
         });
       }

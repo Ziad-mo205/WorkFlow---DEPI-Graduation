@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { FormModal } from "../ui/Modal";
 import { SelectField, TextField } from "../ui/fields";
 import useForm from "../../hooks/useForm";
@@ -33,6 +34,8 @@ const EmployeeFormModal = ({
   onSave,
   onDeactivate,
 }) => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const isEdit = mode === "edit" && Boolean(initialEmployee);
   const existingId = initialEmployee?._id || initialEmployee?.id;
 
@@ -54,7 +57,10 @@ const EmployeeFormModal = ({
 
   if (!isOpen) return null;
 
-  const submit = form.handleSubmit((v) => {
+  const submit = form.handleSubmit(async (v) => {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+
     const cleanName = v.name.trim();
     const initials = getInitials(cleanName);
     const payload = {
@@ -79,8 +85,14 @@ const EmployeeFormModal = ({
       payload._id = initialEmployee._id;
     }
 
-    onSave(payload);
-    onClose();
+    try {
+      const ok = await onSave(payload);
+      if (ok !== false) {
+        onClose();
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   });
 
   const canDeactivate =
@@ -97,11 +109,18 @@ const EmployeeFormModal = ({
       size="lg"
       onClose={onClose}
       onSubmit={submit}
-      submitLabel={isEdit ? "Save changes" : "Add Employee"}
+      submitLabel={
+        isSubmitting
+          ? "Saving..."
+          : isEdit
+            ? "Save changes"
+            : "Add Employee"
+      }
       footerStart={
         canDeactivate && (
           <button
             type="button"
+            disabled={isSubmitting}
             onClick={() => {
               onDeactivate(initialEmployee);
               onClose();

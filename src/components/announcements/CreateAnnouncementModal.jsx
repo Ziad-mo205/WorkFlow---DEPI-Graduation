@@ -60,6 +60,7 @@ const CreateAnnouncementModal = ({
 }) => {
   const [fileName, setFileName] = useState(initialData?.attachment || "");
   const [fileError, setFileError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm({
     initialValues: {
@@ -75,7 +76,10 @@ const CreateAnnouncementModal = ({
 
   if (!isOpen) return null;
 
-  const save = (status) => (values) => {
+  const save = (status) => async (values) => {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+
     const cleanTitle = values.title.trim();
     const cleanContent = values.content.trim();
     const existingId = initialData?._id || initialData?.id;
@@ -114,8 +118,14 @@ const CreateAnnouncementModal = ({
       payload._id = initialData._id;
     }
 
-    onSave(payload);
-    onClose();
+    try {
+      const result = await onSave(payload);
+      if (result !== false) {
+        onClose();
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const pickFile = (file) => {
@@ -136,10 +146,17 @@ const CreateAnnouncementModal = ({
       size="xl"
       onClose={onClose}
       onSubmit={form.handleSubmit(save("published"))}
-      submitLabel={initialData ? "Save Changes" : "Publish"}
+      submitLabel={
+        isSubmitting
+          ? "Saving..."
+          : initialData
+            ? "Save Changes"
+            : "Publish"
+      }
       extraActions={
         <button
           type="button"
+          disabled={isSubmitting}
           onClick={form.handleSubmit(save("draft"), draftSchema)}
           className={`${btnOutline} px-4 py-2.5`}
         >
